@@ -92,8 +92,14 @@ if SITE_URL and not SITE_URL.endswith("/"):
     SITE_URL += "/"
 SHOW_NOTES = bool(CO["site"].get("showVerificationNotes", True))
 YEAR = datetime.date.today().year
-# CSS/JS 수정 시 브라우저 캐시가 남지 않도록 파일 수정시각을 버전 값으로 붙인다.
-ASSET_VER = datetime.datetime.fromtimestamp(max(os.path.getmtime(os.path.join(ROOT, "assets", d, f)) for d, f in (("css", "site.css"), ("js", "site.js")))).strftime("%y%m%d%H%M")
+# CSS/JS 가 바뀌면 브라우저 캐시가 남지 않도록 파일 내용의 해시를 버전 값으로 붙인다.
+# (수정 시각이 아니라 내용 기준이라, 어느 컴퓨터에서 만들어도 같은 결과가 나온다)
+import hashlib
+_h = hashlib.md5()
+for _d, _f in (("css", "site.css"), ("js", "site.js")):
+    with open(os.path.join(ROOT, "assets", _d, _f), "rb") as _fp:
+        _h.update(_fp.read().replace(bytes([13, 10]), bytes([10])))  # 줄바꿈 방식(CRLF/LF) 차이는 무시
+ASSET_VER = _h.hexdigest()[:10]
 GROUPS = PR["groups"]
 GMAP = {g["id"]: g for g in GROUPS}
 SUB = {s["id"] + "@" + s["category"]: s for s in PR["subcategories"]}
