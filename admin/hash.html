@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>관리자 비밀번호 해시 만들기 — GreenOne ADMIN</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<main class="login">
+  <form id="f" class="login-box" autocomplete="off">
+    <h1>비밀번호 해시 만들기</h1>
+    <p class="muted">비밀번호 원문은 어디에도 저장하지 않습니다. 이 화면은 입력한 값을 이 컴퓨터 안에서만 계산하며 서버로 보내지 않습니다.</p>
+    <label class="f"><span class="f-l">관리자 아이디</span><input name="id" required></label>
+    <label class="f"><span class="f-l">비밀번호 (10자 이상 권장)</span><input name="pw" type="password" required minlength="8"></label>
+    <button class="btn primary" type="submit">해시 만들기</button>
+    <label class="f"><span class="f-l">Cloudflare 의 ADMIN_USERS 값에 넣을 내용</span><textarea id="out" rows="4" readonly></textarea></label>
+    <p class="muted">관리자가 여러 명이면 <code>{"아이디1":"해시1","아이디2":"해시2"}</code> 처럼 쉼표로 이어 붙입니다.</p>
+  </form>
+</main>
+<script>
+document.getElementById("f").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var id = e.target.id.value.trim(), pw = e.target.pw.value;
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("greenone-admin:" + id + ":" + pw));
+  var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  var o = {}; o[id] = hex;
+  document.getElementById("out").value = JSON.stringify(o);
+  e.target.pw.value = "";
+});
+</script>
+</body>
+</html>

@@ -578,3 +578,13 @@ body.lb-open { overflow: hidden; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 @media print { .hd, .mnav, .cta, .ft, .tabs, .toolbar, .pd-cta { display: none !important; } }
+
+/* 12. CMS 대응 ------------------------------------------------------------
+   관리자 페이지에서 입력한 줄바꿈(Enter)을 그대로 보여 준다. */
+h1, h2, h3, h4, p, li, dt, dd, th, td, figcaption, .lead, .statement, .cert-name, .cert-desc, .mo-label { white-space: pre-line; }
+.cert-meta, .cert-desc { display: block; margin-top: 6px; font-size: .75rem; color: var(--muted); line-height: 1.5; }
+.pd-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pd-more a { background: var(--ivory); aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 10%; }
+.pd-more img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.ap-desc { font-size: .8125rem; color: var(--muted); padding-bottom: 6px; }
+.preview-banner { position: sticky; top: 0; z-index: 200; background: var(--orange); color: #fff; font-size: .8125rem; font-weight: 600; text-align: center; padding: 6px 12px; }

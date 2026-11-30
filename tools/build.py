@@ -22,8 +22,69 @@ def load(name):
         return json.load(f)
 
 
+def load_opt(name, default):
+    try:
+        return load(name)
+    except FileNotFoundError:
+        return default
+
+
 CO, PR, INS, CERT = load("company.json"), load("products.json"), load("installations.json"), load("certificates.json")
 TXT = {"ko": load("ko.json"), "en": load("en.json")}
+NAVDATA = load_opt("navigation.json", {"items": []})
+SEO = load_opt("seo.json", {"pages": {}}).get("pages", {})
+DL = load_opt("downloads.json", {"items": []})
+IP = load_opt("intellectual-properties.json", {"items": []})
+PREVIEW = "--preview" in sys.argv
+PLACEHOLDER = {"src": "assets/img/brand/symbol.png", "w": 767, "h": 536}
+
+
+def _on(x):
+    """관리자에서 비공개(published:false) 또는 삭제(deleted:true)한 항목은 홈페이지에서 제외한다. 데이터는 남는다."""
+    return x.get("published", True) and not x.get("deleted")
+
+
+def _normalize():
+    """관리자가 입력한 데이터에 빠진 값이 있어도 빌드가 멈추지 않도록 기본값을 채운다."""
+    PR["categories"] = [c for c in PR["categories"] if _on(c)]
+    cats = {c["id"] for c in PR["categories"]}
+    order = ["battery", "hybrid", "solar", "electric", "unconfirmed"]
+    groups = []
+    for g in PR["groups"]:
+        if not _on(g) or g.get("category") not in cats:
+            continue
+        g["models"] = [m for m in g.get("models", []) if _on(m) and m.get("model")]
+        if not g["models"]:
+            continue
+        g.setdefault("nameEn", g["nameKo"])
+        for k in ("descriptionKo", "descriptionEn", "ledColorsCatalog", "installationCaseIds", "issueRefs"):
+            g[k] = [x for x in (g.get(k) or []) if x]
+        g.setdefault("subcategory", ""); g.setdefault("sourceCatalogPage", ""); g.setdefault("verificationStatus", "verified")
+        for m in g["models"]:
+            m["nameKo"] = m.get("nameKo") or g["nameKo"]; m["nameEn"] = m.get("nameEn") or g["nameEn"]
+            if m.get("powerType") not in PR["powerTypes"]:
+                m["powerType"] = "unconfirmed"
+            m["ledColors"] = [c for c in (m.get("ledColors") or []) if c in PR["ledColorNames"]]
+            m["procurementId"] = m.get("procurementId") or ""
+            m.setdefault("verificationStatus", "verified"); m.setdefault("issueRefs", [])
+            m["images"] = [i for i in (m.get("images") or []) if i.get("src")] or [PLACEHOLDER]
+            m["specifications"] = [s for s in (m.get("specifications") or []) if not s.get("hidden") and (s.get("ko") or s.get("en"))]
+            for s in m["specifications"]:
+                s["ko"] = s.get("ko") or s.get("en") or ""; s["en"] = s.get("en") or s["ko"]; s.setdefault("key", "")
+            m.setdefault("modelSource", {"specTable": m["model"], "imageCaption": m["model"]})
+        g["powerTypes"] = sorted({m["powerType"] for m in g["models"]}, key=order.index)
+        groups.append(g)
+    PR["groups"] = groups
+    INS["items"] = [i for i in INS["items"] if _on(i) and i.get("image")]
+    for i in INS["items"]:
+        i.setdefault("thumb", i["image"]); i.setdefault("relatedGroupIds", []); i.setdefault("sourceCatalogPage", ""); i.setdefault("category", "")
+    CERT["items"] = [c for c in CERT["items"] if _on(c) and c.get("image")]
+    IP["items"] = [c for c in IP.get("items", []) if _on(c) and c.get("image")]
+    DL["items"] = [d for d in DL.get("items", []) if _on(d) and d.get("file")]
+
+
+_normalize()
+CATALOG = next((d["file"] for d in DL["items"] if d.get("primary")), None) or CO["catalogFile"]
 SITE_URL = CO["site"].get("siteUrl", "")
 if "--site-url" in sys.argv:
     SITE_URL = sys.argv[sys.argv.index("--site-url") + 1]
@@ -39,6 +100,32 @@ SUB = {s["id"] + "@" + s["category"]: s for s in PR["subcategories"]}
 CAT = {c["id"]: c for c in PR["categories"]}
 IMAP = {i["id"]: i for i in INS["items"]}
 SCENE = {s["id"]: s for s in INS["scenes"]}
+PRODUCTS_HREF = PR["categories"][0]["page"] if PR["categories"] else "index.html"
+SECTIONS = CO["site"].get("homeSections", {})
+
+
+def spec_label(s, L):
+    """사양 항목명: 관리자가 직접 입력한 이름(labelKo/labelEn)이 우선, 없으면 기본 항목명."""
+    return s.get("label" + ("Ko" if L == "ko" else "En")) or s.get("labelKo") or TXT[L]["spec"].get(s.get("key"), s.get("key") or "")
+
+
+def lines(v):
+    """여러 줄 문구: 배열이든 줄바꿈이 들어간 문자열이든 줄 목록으로."""
+    return [x for x in (v if isinstance(v, list) else str(v).split("\n")) if x.strip()]
+
+
+def scene_name(it, L):
+    s = SCENE.get(it.get("scene"))
+    return ln(s, "name", L) if s else ""
+
+
+def inst_alt(it, L):
+    return it.get("alt" + ("Ko" if L == "ko" else "En")) or it.get("title" + ("Ko" if L == "ko" else "En")) or it.get("altKo") or scene_name(it, L)
+
+
+def cat_page(it):
+    c = CAT.get(it.get("category"))
+    return c["page"] if c else "applications.html"
 POWER_SHORT = {"battery": ("배터리형", "Battery"), "hybrid": ("하이브리드형", "Hybrid"), "solar": ("태양광형", "Solar"),
                "electric": ("전기형", "Mains-powered")}
 OUT = []  # (경로, lang) — sitemap 용
@@ -46,7 +133,43 @@ OUT = []  # (경로, lang) — sitemap 용
 e = lambda s: html.escape(str(s), quote=True)
 
 
+def _nav_index():
+    idx = {}
+    for it in NAVDATA.get("items", []):
+        for x in [it] + it.get("children", []):
+            idx[x["id"]] = x
+    return idx
+
+
+NAVIDX = _nav_index()
+
+
+def nav_label(x, L):
+    c = CAT.get(x.get("categoryId")) if x.get("categoryId") else None
+    if c:
+        return ln(c, "name", L)
+    return x.get("label" + ("Ko" if L == "ko" else "En")) or x.get("labelKo") or x["id"]
+
+
+def nav_href(x):
+    c = CAT.get(x.get("categoryId")) if x.get("categoryId") else None
+    if c:
+        return c["page"]
+    if x.get("href"):
+        return x["href"]
+    kids = [k for k in x.get("children", []) if nav_visible(k)]
+    return nav_href(kids[0]) if kids else "index.html"
+
+
+def nav_visible(x):
+    if not x.get("visible", True):
+        return False
+    return x["categoryId"] in CAT if x.get("categoryId") else True
+
+
 def t(L, path, **kw):
+    if path.startswith("nav.") and path[4:] in NAVIDX:
+        return nav_label(NAVIDX[path[4:]], L)
     v = TXT[L]
     for k in path.split("."):
         v = v[k]
@@ -86,19 +209,32 @@ class P:
 
 def img(src, alt, w=None, h=None, cls="", lazy=True, extra=""):
     return '<img src="%s" alt="%s"%s%s%s%s decoding="async"%s>' % (
-        e(src), e(alt), ' width="%s"' % w if w else "", ' height="%s"' % h if h else "",
+        e(src), e(str(alt).replace("\n", " ")), ' width="%s"' % w if w else "", ' height="%s"' % h if h else "",
         ' class="%s"' % cls if cls else "", ' loading="lazy"' if lazy else ' fetchpriority="high"', " " + extra if extra else "")
 
 
 def inst_img(p, iid, alt=None, thumb=False, lazy=True):
     it = IMAP[iid]
-    return img(p.a(it["thumb"] if thumb else it["image"]), alt or ln(it, "alt", p.L), it["w"], it["h"], lazy=lazy)
+    return img(p.a(it["thumb"] if thumb else it["image"]), alt or inst_alt(it, p.L), it.get("w"), it.get("h"), lazy=lazy)
 
 
-NAV = [("about", "about.html", [("overview", "about.html"), ("greeting", "greeting.html"), ("philosophy", "philosophy.html"),
-                                 ("certificates", "certificates.html"), ("location", "location.html")]),
-       ("products", "road-stud.html", [("roadStud", "road-stud.html"), ("lighting", "lighting.html")]),
-       ("applications", "applications.html", []), ("resources", "resources.html", []), ("contact", "contact.html", [])]
+def _nav():
+    out = []
+    for it in NAVDATA.get("items", []):
+        if not nav_visible(it):
+            continue
+        kids = [(k["id"], nav_href(k)) for k in it.get("children", []) if nav_visible(k)]
+        if it.get("children") and not kids and not it.get("href"):
+            continue
+        out.append((it["id"], nav_href(it), kids))
+    return out
+
+
+NAV = _nav()
+
+
+def nav_key_for_category(cid):
+    return next((x["id"] for x in NAVIDX.values() if x.get("categoryId") == cid), "")
 
 
 def jsonld(obj):
@@ -126,6 +262,13 @@ def crumb_ld(p, trail):
 
 def layout(p, title, desc, body, group="", current="", ld="", og_image="assets/img/brand/og.jpg"):
     L = p.L
+    so = SEO.get(p.path, {})
+    sfx = "Ko" if L == "ko" else "En"
+    title = (so.get("title" + sfx) or title).replace("\n", " ")
+    desc = (so.get("desc" + sfx) or desc).replace("\n", " ")
+    og_image = so.get("ogImage") or og_image
+    robots = '<meta name="robots" content="noindex">' if (so.get("noindex") or PREVIEW) else ""
+    banner = '<div class="preview-banner">%s</div>' % e(t(L, "common.previewBanner")) if PREVIEW else ""
     nav_d, nav_m = [], []
     for key, href, subs in NAV:
         cur = ' class="is-current"' if key == group else ""
@@ -159,10 +302,15 @@ def layout(p, title, desc, body, group="", current="", ld="", og_image="assets/i
     tel = CO["tel"] if L == "ko" else CO["telIntl"]
     fax = CO["fax"] if L == "ko" else CO["faxIntl"]
     addr = "(%s) %s" % (CO["postalCode"], CO["addressKo"]) if L == "ko" else "%s (%s)" % (CO["addressEn"], CO["postalCode"])
-    ft_menu = "".join('<a href="%s">%s</a>' % (p.u(h), e(t(L, "nav." + k))) for k, h in
-                      [("overview", "about.html"), ("roadStud", "road-stud.html"), ("greeting", "greeting.html"), ("lighting", "lighting.html"),
-                       ("certificates", "certificates.html"), ("applications", "applications.html"), ("location", "location.html"), ("resources", "resources.html"),
-                       ("contact", "contact.html")])
+    # 푸터는 2열: 왼쪽 열 = 첫 번째 메뉴 묶음(회사소개), 오른쪽 열 = 나머지 메뉴
+    col_a = NAV[0][2] if NAV and NAV[0][2] else []
+    col_b = []
+    for key, href, subs in (NAV[1:] if col_a else NAV):
+        col_b += subs if subs else [(key, href)]
+    flat = []
+    for i in range(max(len(col_a), len(col_b))):
+        flat += col_a[i:i + 1] + col_b[i:i + 1]
+    ft_menu = "".join('<a href="%s">%s</a>' % (p.u(h), e(t(L, "nav." + k))) for k, h in flat)
     return """<!DOCTYPE html>
 <html lang="{L}">
 <head>
@@ -170,6 +318,7 @@ def layout(p, title, desc, body, group="", current="", ld="", og_image="assets/i
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+{robots}
 {seo}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{site}">
@@ -191,7 +340,7 @@ def layout(p, title, desc, body, group="", current="", ld="", og_image="assets/i
 {ld}
 </head>
 <body>
-<a class="skip" href="#main">{skip}</a>
+{banner}<a class="skip" href="#main">{skip}</a>
 <header class="hd">
 <div class="hd-in">
 <a class="hd-logo" href="{home}" aria-label="{site} {homeLabel}">{logo}</a>
@@ -230,7 +379,7 @@ def layout(p, title, desc, body, group="", current="", ld="", og_image="assets/i
 <script src="{js}" defer></script>
 </body>
 </html>
-""".format(L=L, title=e(title), desc=e(desc), seo="\n".join(seo), site=e(t(L, "siteName")), og=e(og), locale="ko_KR" if L == "ko" else "en_US",
+""".format(L=L, title=e(title), desc=e(desc), robots=robots, banner=banner, seo="\n".join(seo), site=e(t(L, "siteName")), og=e(og), locale="ko_KR" if L == "ko" else "en_US",
            fav=p.a("favicon.ico"), fav48=p.a("assets/img/brand/favicon-48.png"), touch=p.a("assets/img/brand/apple-touch-icon.png"),
            css=p.a("assets/css/site.css") + "?v=" + ASSET_VER, js=p.a("assets/js/site.js") + "?v=" + ASSET_VER, ld=ld, skip=e(t(L, "nav.skip")), home=p.u("index.html"),
            homeLabel=e(t(L, "common.home")), logo=logo, logo_lazy=img(p.a("assets/img/brand/logo.png"), logo_alt, 750, 140),
@@ -238,7 +387,7 @@ def layout(p, title, desc, body, group="", current="", ld="", og_image="assets/i
            inq=e(t(L, "common.inquiry")), telL=e(t(L, "common.tel")), faxL=e(t(L, "common.fax")), mailL=e(t(L, "common.email")),
            tel=e(tel), telHref=CO["telIntl"].replace("-", ""), fax=e(fax), mail=e(CO["email"]), body=body, tag=e(t(L, "footer.tagline")),
            cL=e(t(L, "common.company")), cname=e(ln(CO, "name", L)), ceoL=e(t(L, "common.ceo")), ceo=e(ln(CO, "ceo", L)),
-           addrL=e(t(L, "common.address")), addr=e(addr), menuT=e(t(L, "footer.menu")), ft_menu=ft_menu, cat=p.a(CO["catalogFile"]),
+           addrL=e(t(L, "common.address")), addr=e(addr), menuT=e(t(L, "footer.menu")), ft_menu=ft_menu, cat=p.a(CATALOG),
            catL=e(t(L, "common.catalog")), copy=e(t(L, "footer.copyright", year=YEAR)), biz=e(ln(CO, "business", L)), reg=e(ln(CO, "registration", L)), i18n=i18n)
 
 
@@ -273,23 +422,45 @@ def cta_band(p):
 <div><p class="eyebrow">{eb}</p><h2>{title}</h2></div>
 <div><div class="btn-row"><a class="btn btn-light btn-dl" href="{cat}" download>{c1}</a><a class="btn btn-line-light" href="{contact}">{c2}</a></div>
 <dl class="cta-contact"><div><dt>{telL}</dt><dd><a href="tel:{telHref}">{tel}</a></dd></div><div><dt>{mailL}</dt><dd><a href="mailto:{mail}">{mail}</a></dd></div></dl></div>
-</div></div></section>""".format(eb=e(p.t("home.contact.eyebrow")), title=e(p.t("home.contact.title")), cat=p.a(CO["catalogFile"]), c1=e(p.t("home.contact.cta1")),
+</div></div></section>""".format(eb=e(p.t("home.contact.eyebrow")), title=e(p.t("home.contact.title")), cat=p.a(CATALOG), c1=e(p.t("home.contact.cta1")),
                                  c2=e(p.t("home.contact.cta2")), contact=p.u("contact.html"), telL=e(p.t("common.tel")), tel=e(tel),
                                  telHref=CO["telIntl"].replace("-", ""), mailL=e(p.t("common.email")), mail=e(CO["email"]))
 
 
-def cert_items(p, lb="cert"):
+def doc_cards(p, items, lb, meta_keys, type_names=None):
+    """인증서/지적재산권 카드. 문서 고유 ID 로 이미지와 제목을 연결하고, 입력된 부가 정보만 표시한다."""
+    C = TXT[p.L]["certificates"]
+    sfx = "Ko" if p.L == "ko" else "En"
     out = []
-    for c in CERT["items"]:
-        name = ln(c, "name", p.L)
-        sub = '<span class="cert-en" lang="en">%s</span>' % e(c["nameEn"]) if p.L == "ko" else ""
-        out.append('<a class="cert" href="%s" data-lb="%s" data-cap="%s" data-alt="%s"><span class="cert-img">%s</span><span class="cert-name">%s</span>%s</a>'
-                   % (p.a(c["image"]), lb, e(name), e(name), img(p.a(c["image"]), name, c["w"], c["h"]), e(name), sub))
+    for c in items:
+        name = c.get("name" + sfx) or c.get("nameKo") or ""
+        sub = '<span class="cert-en" lang="en">%s</span>' % e(c["nameEn"]) if p.L == "ko" and c.get("nameEn") else ""
+        meta = []
+        if type_names and c.get("type") in type_names:
+            meta.append(type_names[c["type"]])
+        for k, lab in meta_keys:
+            if c.get(k):
+                meta.append("%s %s" % (C[lab], c[k]))
+        desc = c.get("desc" + sfx) or ""
+        extra = ('<span class="cert-meta">%s</span>' % e(" · ".join(meta)) if meta else "") + ('<span class="cert-desc">%s</span>' % e(desc) if desc else "")
+        ver = "?v=" + str(c["imageVersion"]) if c.get("imageVersion") else ""
+        out.append('<a class="cert" href="%s" data-lb="%s" data-cap="%s" data-alt="%s"><span class="cert-img">%s</span><span class="cert-name">%s</span>%s%s</a>'
+                   % (p.a(c["image"]) + ver, lb, e(name), e(name), img(p.a(c["image"]) + ver, name, c.get("w"), c.get("h")), e(name), sub, extra))
     return "".join(out)
 
 
+def cert_items(p, lb="cert"):
+    return doc_cards(p, CERT["items"], lb, [("issuer", "labelIssuer"), ("issueDate", "labelIssueDate"), ("validUntil", "labelValidUntil"), ("holder", "labelHolder")])
+
+
+def ip_items(p):
+    return doc_cards(p, IP["items"], "ip", [("regNo", "labelRegNo"), ("appNo", "labelAppNo"), ("regDate", "labelRegDate"), ("appDate", "labelAppDate"), ("owner", "labelOwner")],
+                     TXT[p.L]["certificates"]["ipTypes"])
+
+
 def sub_name(g, L):
-    return ln(SUB[g["subcategory"] + "@" + g["category"]], "name", L)
+    s = SUB.get(g["subcategory"] + "@" + g["category"])
+    return ln(s, "name", L) if s else ""
 
 
 def power_label(g, L):
@@ -310,7 +481,7 @@ def pcard(p, g, label=None, href=None, show_cat=True):
     return ('<a class="pcard" href="%s" data-card data-sub="%s" data-power="%s" data-search="%s"><div class="pcard-img">%s</div><div class="pcard-body">%s<h3>%s</h3>'
             '<p class="pcard-models">%s</p><p class="pcard-foot"><span>%s</span></p></div></a>'
             % (href or p.u("products/%s.html" % g["id"]), g["subcategory"], power, e(search), img(p.a(im["src"]), label or ln(g, "name", L), im["w"], im["h"]),
-               '<span class="pcard-cat">%s</span>' % e(sub_name(g, L) if g["category"] == "lighting" else ln(CAT[g["category"]], "name", L)) if show_cat else "",
+               '<span class="pcard-cat">%s</span>' % e((sub_name(g, L) if CAT[g["category"]].get("cardLabel") == "subcategory" else "") or ln(CAT[g["category"]], "name", L)) if show_cat else "",
                e(label or ln(g, "name", L)), e(shown), e(power_label(g, L))))
 
 
@@ -318,8 +489,15 @@ def pcard(p, g, label=None, href=None, show_cat=True):
 def build_home(L):
     p = P(L, "index.html")
     H = TXT[L]["home"]
-    hero_img = ('<img src="{a}" srcset="{b} 900w, {a} 2000w" sizes="100vw" alt="{alt}" width="2000" height="1773" fetchpriority="high" decoding="async">'
-                .format(a=p.a("assets/img/hero/bridge-night.webp"), b=p.a("assets/img/hero/bridge-night-900.webp"), alt=e(H["hero"]["imageAlt"])))
+    hi = CO["site"].get("heroImage") or {"src": "assets/img/hero/bridge-night.webp", "w": 2000, "h": 1773}
+    hero_img = '<img src="%s"%s sizes="100vw" alt="%s" width="%s" height="%s" fetchpriority="high" decoding="async">' % (
+        p.a(hi["src"]), ' srcset="%s 900w, %s %sw"' % (p.a(hi["src900"]), p.a(hi["src"]), hi.get("w", 2000)) if hi.get("src900") else "",
+        e(H["hero"]["imageAlt"]), hi.get("w", ""), hi.get("h", ""))
+    HI = CO["site"].get("homeImages", {})
+
+    def site_img(key, alt):
+        im = HI.get(key) or PLACEHOLDER
+        return img(p.a(im["src"]), alt, im.get("w"), im.get("h"))
     body = """<section class="hero">
 <div class="hero-text">
 <p class="eyebrow">{eb}</p>
@@ -330,62 +508,73 @@ def build_home(L):
 </div>
 <div class="hero-media">{img}
 </div>
-</section>""".format(eb=e(H["hero"]["eyebrow"]), h1="".join("<span>%s</span>" % e(x) for x in H["hero"]["title"]), desc=e(H["hero"]["desc"]),
-                     u1=p.u("road-stud.html"), u2=p.u("applications.html"), u3=p.u("lighting.html"), c1=e(H["hero"]["cta1"]), c2=e(H["hero"]["cta2"]),
+</section>""".format(eb=e(H["hero"]["eyebrow"]), h1="".join("<span>%s</span>" % e(x) for x in lines(H["hero"]["title"])), desc=e(H["hero"]["desc"]),
+                     u1=p.u(PRODUCTS_HREF), u2=p.u("applications.html"), u3=p.u("lighting.html"), c1=e(H["hero"]["cta1"]), c2=e(H["hero"]["cta2"]),
                      tag=e(H["hero"]["tag"]), sub=e(H["hero"]["sub"]), img=hero_img, n1=e(p.t("nav.roadStud")), n2=e(p.t("nav.lighting")))
 
-    def duo(no, key, href, iid, rev):
-        d = H["products"][key]
+    def duo(no, key, cid, rev):
+        if cid not in CAT:
+            return ""
+        d = H["products"][key]; href = CAT[cid]["page"]
         return ('<article class="duo-item%s"><a class="duo-media" href="%s" tabindex="-1" aria-hidden="true">%s</a><div class="duo-body"><p class="duo-no" aria-hidden="true">%s</p>'
                 '<p class="duo-en">%s</p><h3>%s</h3><p>%s</p><ul class="duo-types">%s</ul><a class="arrow-link" href="%s">%s</a></div></article>'
-                % (" rev" if rev else "", p.u(href), inst_img(p, iid, d["alt"]), no, e(d["en"]), e(d["name"]), e(d["desc"]),
+                % (" rev" if rev else "", p.u(href), site_img(key, d["alt"]), no, e(d["en"]), e(d["name"]), e(d["desc"]),
                    "".join("<li>%s</li>" % e(x) for x in d["types"]), p.u(href), e(p.t("common.viewProducts"))))
-    body += """<section class="sec"><div class="wrap">
+    if SECTIONS.get("products", True):
+        body += """<section class="sec"><div class="wrap">
 <div class="sec-head"><div><p class="eyebrow">{eb}</p><h2 class="h2">{title}</h2></div></div>
 <div class="duo">{a}{b}</div></div></section>""".format(eb=e(H["products"]["eyebrow"]), title=e(H["products"]["title"]),
-                                                       a=duo("01", "roadStud", "road-stud.html", "p12-3", False), b=duo("02", "lighting", "lighting.html", "p17-2", True))
+                                                       a=duo("01", "roadStud", "road-stud", False), b=duo("02", "lighting", "lighting", True))
 
     items = "".join('<li><span class="num">%02d</span><div><h3>%s</h3><p>%s</p><p class="tech-scope"><b>%s</b><span>%s</span></p></div></li>'
                     % (i + 1, e(x["title"]), e(x["desc"]), e(H["tech"]["scopeLabel"]), e(x["scope"])) for i, x in enumerate(H["tech"]["items"]))
-    body += """<section class="sec tech"><div class="wrap"><div class="tech-grid">
+    if SECTIONS.get("tech", True):
+        body += """<section class="sec tech"><div class="wrap"><div class="tech-grid">
 <div class="tech-head"><p class="eyebrow">{eb}</p><h2 class="h2">{title}</h2><p class="lead">{lead}</p></div>
 <ol class="tech-list">{items}</ol></div></div></section>""".format(eb=e(H["tech"]["eyebrow"]), title=e(H["tech"]["title"]), lead=e(H["tech"]["lead"]), items=items)
 
     cards = ""
     for it in H["collection"]["items"]:
-        g = GMAP[it["group"]]
+        g = GMAP.get(it["group"])
+        if not g:
+            continue
         im = group_image(g)
         href = p.u(it.get("href") or "products/%s.html" % g["id"])
         cards += ('<a class="pcard" href="%s"><div class="pcard-img">%s</div><div class="pcard-body"><span class="pcard-cat">%s</span><h3>%s</h3>'
                   '<p class="pcard-models">%s · %s</p><p class="pcard-foot"><span>%s</span></p></div></a>'
                   % (href, img(p.a(im["src"]), it["label"], im["w"], im["h"]), e(ln(CAT[g["category"]], "name", L)), e(it["label"]),
                      e(H["collection"]["repModel"]), e(g["models"][0]["model"]), e(p.t("common.more"))))
-    body += """<section class="sec"><div class="wrap">
+    if SECTIONS.get("collection", True) and cards:
+        body += """<section class="sec"><div class="wrap">
 <div class="sec-head"><div><p class="eyebrow">{eb}</p><h2 class="h2">{title}</h2></div></div>
 <div class="pgrid">{cards}</div></div></section>""".format(eb=e(H["collection"]["eyebrow"]), title=e(H["collection"]["title"]), cards=cards)
 
     pos = ["m1", "m2", "m4", "m5", "m3", "m6"]
     mos = "".join('<a class="mo %s" href="%s">%s<span class="mo-label">%s</span></a>'
                   % (pos[i], p.u("applications.html"), inst_img(p, it["id"], it["label"], thumb=pos[i] not in ("m1", "m6")), e(it["label"]))
-                  for i, it in enumerate(H["gallery"]["items"]))
-    body += """<section class="sec sec-ivory"><div class="wrap">
+                  for i, it in enumerate([x for x in H["gallery"]["items"] if x["id"] in IMAP][:6]))
+    if SECTIONS.get("gallery", True) and mos:
+        body += """<section class="sec sec-ivory"><div class="wrap">
 <div class="sec-head"><div><p class="eyebrow">{eb}</p><h2 class="h2">{title}</h2></div><p class="lead">{lead}</p></div>
 <div class="mosaic">{mos}</div><div class="sec-foot"><a class="arrow-link" href="{u}">{cta}</a></div></div></section>""".format(
         eb=e(H["gallery"]["eyebrow"]), title=e(H["gallery"]["title"]), lead=e(H["gallery"]["lead"]), mos=mos, u=p.u("applications.html"), cta=e(H["gallery"]["cta"]))
 
     facts = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (e(a), e(b)) for a, b in [
         (p.t("common.business"), ln(CO, "business", L)), (p.t("common.ceo"), ln(CO, "ceo", L)), (p.t("common.registration"), ln(CO, "registration", L))])
-    body += """<section class="sec"><div class="wrap"><div class="split">
+    if SECTIONS.get("about", True):
+        body += """<section class="sec"><div class="wrap"><div class="split">
 <div class="split-media">{im}</div>
 <div class="split-body"><p class="eyebrow">{eb}</p><h2 class="h2">{title}</h2>{ps}<dl class="facts">{facts}</dl><a class="arrow-link" href="{u}">{cta}</a></div>
-</div></div></section>""".format(im=img(p.a("assets/img/hero/city-night-900.webp"), H["about"]["imageAlt"], 807, 900), eb=e(H["about"]["eyebrow"]),
-                                 title=e(H["about"]["title"]), ps="".join("<p>%s</p>" % e(x) for x in H["about"]["body"]), facts=facts, u=p.u("about.html"), cta=e(H["about"]["cta"]))
+</div></div></section>""".format(im=site_img("about", H["about"]["imageAlt"]), eb=e(H["about"]["eyebrow"]),
+                                 title=e(H["about"]["title"]), ps="".join("<p>%s</p>" % e(x) for x in lines(H["about"]["body"])), facts=facts, u=p.u("about.html"), cta=e(H["about"]["cta"]))
 
-    body += """<section class="sec sec-ivory"><div class="wrap">
+    if SECTIONS.get("certs", True) and CERT["items"]:
+        body += """<section class="sec sec-ivory"><div class="wrap">
 <div class="sec-head"><div><p class="eyebrow">{eb}</p><h2 class="h2">{title}</h2></div><p class="lead">{lead}</p></div>
 <div class="cert-strip">{certs}</div><div class="sec-foot"><a class="arrow-link" href="{u}">{cta}</a></div></div></section>""".format(
         eb=e(H["certs"]["eyebrow"]), title=e(H["certs"]["title"]), lead=e(H["certs"]["lead"]), certs=cert_items(p), u=p.u("certificates.html"), cta=e(H["certs"]["cta"]))
-    body += cta_band(p)
+    if SECTIONS.get("contact", True):
+        body += cta_band(p)
     ld = jsonld(org_ld(L))
     if SITE_URL:
         ld += jsonld({"@context": "https://schema.org", "@type": "WebSite", "name": t(L, "siteName"), "url": SITE_URL + L + "/", "inLanguage": L})
@@ -425,8 +614,8 @@ def build_about(L):
 <div><h2 class="block-title">{bt}</h2></div><div class="biz">{biz}</div></div>
 <div class="ov-grid" style="margin-top:clamp(56px,6vw,96px)"><div><h2 class="block-title">{ft}</h2></div><div>{facts}
 <p class="fine" style="margin-top:20px"><b>{ct}</b> — {certs}. <a class="arrow-link" href="{cu}" style="margin-left:8px">{cl}</a></p></div></div>
-</div></section>""".format(st=e(A["statement"]), im=img(p.a("assets/img/hero/city-night.webp"), A["imageAlt"], 1613, 1800), slogan=e(ln(CO, "slogan", L)),
-                           ps="".join("<p>%s</p>" % e(x) for x in A["body"]), bt=e(A["businessTitle"]), biz=biz, ft=e(A["factsTitle"]), facts=company_facts(p),
+</div></section>""".format(st=e(A["statement"]), im=img(p.a((CO["site"].get("homeImages", {}).get("overview") or PLACEHOLDER)["src"]), A["imageAlt"], (CO["site"].get("homeImages", {}).get("overview") or PLACEHOLDER).get("w"), (CO["site"].get("homeImages", {}).get("overview") or PLACEHOLDER).get("h")), slogan=e(ln(CO, "slogan", L)),
+                           ps="".join("<p>%s</p>" % e(x) for x in lines(A["body"])), bt=e(A["businessTitle"]), biz=biz, ft=e(A["factsTitle"]), facts=company_facts(p),
                            ct=e(A["certTitle"]), certs=e(certs), cu=p.u("certificates.html"), cl=e(p.t("nav.certificates"))) + cta_band(p)
     write(p, layout(p, A["title"], A["description"], body, "about", "overview", jsonld(org_ld(L)) + crumb_ld(p, trail)))
 
@@ -437,7 +626,7 @@ def build_about(L):
 <section class="sec"><div class="wrap"><div class="greet">
 <div class="greet-head"><p class="eyebrow">{eb}</p><h2 class="h2">{hl}</h2></div>
 <div><div class="prose">{ps}</div><p class="greet-sign"><span>{c} {tt}</span><strong>{n}</strong></p></div>
-</div></div></section>""".format(eb=e(G["eyebrow"]), hl=e(G["headline"]), ps="".join("<p>%s</p>" % e(x) for x in G["paragraphs"]),
+</div></div></section>""".format(eb=e(G["eyebrow"]), hl=e(G["headline"]), ps="".join("<p>%s</p>" % e(x) for x in lines(G["paragraphs"])),
                                  c=e(G["signCompany"]), tt=e(G["signTitle"]), n=e(G["signName"])) + cta_band(p)
     write(p, layout(p, G["title"], G["description"], body, "about", "greeting", crumb_ld(p, trail)))
 
@@ -456,7 +645,11 @@ def build_about(L):
     trail = [(p.t("common.home"), "index.html"), (p.t("nav.about"), "about.html"), (C["h1"], "certificates.html")]
     body = page_hero(p, C["eyebrow"], C["h1"], C["lead"], trail) + about_tabs(p, "certificates") + """
 <section class="sec"><div class="wrap"><div class="cert-grid">{certs}</div>
-<p class="fine" style="margin-top:clamp(40px,5vw,72px);max-width:60em">{note}</p></div></section>""".format(certs=cert_items(p), note=e(C["note"])) + cta_band(p)
+<p class="fine" style="margin-top:clamp(40px,5vw,72px);max-width:60em">{note}</p></div></section>""".format(certs=cert_items(p), note=e(C["note"]))
+    if IP["items"]:
+        body += """<section class="sec sec-ivory"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">{eb}</p><h2 class="h2">{t}</h2></div><p class="lead">{l}</p></div>
+<div class="cert-grid">{items}</div></div></section>""".format(eb=e(C["ipEyebrow"]), t=e(C["ipTitle"]), l=e(C["ipLead"]), items=ip_items(p))
+    body += cta_band(p)
     write(p, layout(p, C["title"], C["description"], body, "about", "certificates", crumb_ld(p, trail)))
 
     # 오시는 길
@@ -481,22 +674,28 @@ def build_about(L):
 
 
 # ───────────────────────── PRODUCTS ─────────────────────────
-def build_list(L, cat, page, hero_inst, nav_key):
-    p = P(L, page); X = TXT[L]["productList"]; S = X[cat]
+def build_list(L, C):
+    cat, page, nav_key = C["id"], C["page"], nav_key_for_category(C["id"])
+    sfx = "Ko" if L == "ko" else "En"
+    name = ln(C, "name", L)
+    p = P(L, page); X = TXT[L]["productList"]
+    S = {"h1": name, "eyebrow": C.get("eyebrow") or C.get("nameEn", "").upper(), "lead": C.get("lead" + sfx) or "",
+         "title": C.get("seoTitle" + sfx) or "%s | %s" % (name, TXT[L]["detail"]["titleSuffix"]), "description": C.get("seoDesc" + sfx) or C.get("lead" + sfx) or name}
     gs = [g for g in GROUPS if g["category"] == cat]
-    trail = [(p.t("common.home"), "index.html"), (p.t("nav.products"), "road-stud.html"), (S["h1"], page)]
+    trail = [(p.t("common.home"), "index.html"), (p.t("nav.products"), PRODUCTS_HREF), (S["h1"], page)]
     subs = [s for s in PR["subcategories"] if s["category"] == cat]
     chips = '<button type="button" class="chip" data-filter="sub" data-value="" aria-pressed="true">%s</button>' % e(p.t("common.all"))
     chips += "".join('<button type="button" class="chip" data-filter="sub" data-value="%s" aria-pressed="false">%s</button>' % (s["id"], e(ln(s, "name", L))) for s in subs)
     rows = '<div class="tb-row"><span class="tb-label" id="f-type">%s</span><div class="chips" role="group" aria-labelledby="f-type">%s</div></div>' % (e(X["filterType"]), chips)
-    if cat == "lighting":
+    used_power = {x for g in gs for x in g["powerTypes"]}
+    if C.get("showPowerFilter") and len(used_power & set(POWER_SHORT)) > 1:
         pc = '<button type="button" class="chip" data-filter="power" data-value="" aria-pressed="true">%s</button>' % e(p.t("common.all"))
         pc += "".join('<button type="button" class="chip" data-filter="power" data-value="%s" aria-pressed="false">%s</button>' % (k, e(POWER_SHORT[k][0 if L == "ko" else 1]))
-                      for k in ("electric", "solar", "hybrid", "battery"))
+                      for k in ("electric", "solar", "hybrid", "battery") if k in used_power)
         rows += '<div class="tb-row"><span class="tb-label" id="f-power">%s</span><div class="chips" role="group" aria-labelledby="f-power">%s</div></div>' % (e(X["filterPower"]), pc)
     n_models = sum(len(g["models"]) for g in gs)
     count = p.t("common.count", n='<b data-count>%d</b>' % len(gs))
-    body = page_hero(p, S["eyebrow"], S["h1"], S["lead"], trail, inst_img(p, hero_inst, S["imageAlt"], lazy=False)) + """
+    body = page_hero(p, S["eyebrow"], S["h1"], S["lead"], trail) + """
 <section class="sec sec-tight"><div class="wrap" data-plist>
 <div class="toolbar">{rows}
 <div class="tb-search"><div class="search"><label class="vh" for="q">{sl}</label><input id="q" type="search" data-search placeholder="{sp}" autocomplete="off" spellcheck="false">
@@ -505,7 +704,7 @@ def build_list(L, cat, page, hero_inst, nav_key):
 <div class="pgrid{cols}">{cards}</div>
 <p class="empty" data-empty hidden>{nores} <button type="button" class="arrow-link" data-reset style="margin-left:12px">{reset}</button></p>
 </div></section>""".format(rows=rows, sl=e(X["searchLabel"]), sp=e(X["searchPlaceholder"]), reset=e(X["reset"]), count=count,
-                           mc=e(t(L, "productList.modelsCount", n=n_models)), cols=" cols4" if cat == "lighting" else "",
+                           mc=e(t(L, "productList.modelsCount", n=n_models)), cols=" cols4" if C.get("columns") == 4 else "",
                            cards="".join(pcard(p, g) for g in gs), nores=e(p.t("common.noResult"))) + cta_band(p)
     ld = crumb_ld(p, trail)
     if SITE_URL:
@@ -532,7 +731,7 @@ def build_detail(L, g, prev_g, next_g):
     cat = CAT[g["category"]]
     name = ln(g, "name", L)
     list_page = cat["page"]
-    trail = [(p.t("common.home"), "index.html"), (p.t("nav.products"), "road-stud.html"), (ln(cat, "name", L), list_page), (name, p.path)]
+    trail = [(p.t("common.home"), "index.html"), (p.t("nav.products"), PRODUCTS_HREF), (ln(cat, "name", L), list_page), (name, p.path)]
     models = g["models"]
     # 이미지 스테이지 (공통 이미지는 한 번만 출력)
     stages, seen = [], {}
@@ -544,7 +743,7 @@ def build_detail(L, g, prev_g, next_g):
         note = '<span>%s</span>' % e(D["sharedImage"]) if len(s["models"]) > 1 else "<span></span>"
         stages.append('<figure data-stage="%s"%s><div class="stage">%s</div><figcaption class="stage-cap"><span class="num">%s</span>%s</figcaption></figure>'
                       % (" ".join(x["id"] for x in s["models"]), "" if i == 0 else " hidden",
-                         img(p.a(src), "%s %s" % (name, mnames), s["im"]["w"], s["im"]["h"], lazy=i > 0), e(mnames), note))
+                         img(p.a(src), s["im"].get("alt" + ("Ko" if L == "ko" else "En")) or "%s %s" % (name, mnames), s["im"].get("w"), s["im"].get("h"), lazy=i > 0), e(mnames), note))
     tabs = ""
     if len(models) > 1:
         tabs = '<div class="pd-block"><p class="block-title" id="mt">%s</p><div class="model-tabs" role="tablist" aria-labelledby="mt">%s</div></div>' % (
@@ -556,12 +755,18 @@ def build_detail(L, g, prev_g, next_g):
     for i, m in enumerate(models):
         review = m["verificationStatus"] != "verified" and SHOW_NOTES
         badge = ' <span class="badge-review">%s</span>' % e(p.t("common.review")) if review else ""
-        keys = [(p.t("common.model"), '<span class="big">%s</span>%s' % (e(m["model"]), badge)), (p.t("common.productName"), e(ln(m, "name", L))),
-                (p.t("common.procurementId"), '<span class="pid num">%s</span>' % e(m["procurementId"])), (p.t("common.type"), e(power_text(m, L)))]
+        keys = [(p.t("common.model"), '<span class="big">%s</span>%s' % (e(m["model"]), badge)), (p.t("common.productName"), e(ln(m, "name", L)))]
+        if m["procurementId"]:
+            keys.append((p.t("common.procurementId"), '<span class="pid num">%s</span>' % e(m["procurementId"])))
+        keys.append((p.t("common.type"), e(power_text(m, L))))
         ct = color_text(m, g, L)
         if ct:
             keys.append((p.t("common.ledColor"), e(ct)))
-        spec = "".join("<tr><th scope=\"row\">%s</th><td>%s</td></tr>" % (e(p.t("spec." + s["key"])), e(s[L]).replace(" / ", "<br>")) for s in m["specifications"])
+        spec = "".join("<tr><th scope=\"row\">%s</th><td>%s</td></tr>" % (e(spec_label(s, L)), e(s[L]).replace(" / ", "<br>")) for s in m["specifications"])
+        more = "".join('<a href="%s" data-lb="more-%s" data-alt="%s">%s</a>' % (p.a(x["src"]), m["id"], e(m["model"]), img(p.a(x["src"]), m["model"], x.get("w"), x.get("h")))
+                       for x in m["images"][1:])
+        if more:
+            more = '<div class="pd-block"><p class="block-title">%s</p><div class="pd-more">%s</div></div>' % (e(D["moreImages"]), more)
         note = ""
         if review:
             lis = []
@@ -574,13 +779,14 @@ def build_detail(L, g, prev_g, next_g):
                 lis.append(D["reviewGeneric"])
             note = '<div class="note pd-block"><h3>%s</h3><ul>%s</ul></div>' % (e(D["reviewTitle"]), "".join("<li>%s</li>" % e(x) for x in lis))
         panels += ('<div class="pd-panel" id="panel-%s" data-panel="%s"%s%s><dl class="keys pd-block">%s</dl>'
-                   '<table class="spec pd-block"><caption>%s — %s</caption><tbody>%s</tbody></table>%s</div>'
+                   '%s%s%s</div>'
                    % (m["id"], m["id"], ' role="tabpanel" aria-labelledby="tab-%s"' % m["id"] if len(models) > 1 else "", "" if i == 0 else " hidden",
-                      "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (e(a), b) for a, b in keys), e(D["specTitle"]), e(m["model"]), spec, note))
+                      "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (e(a), b) for a, b in keys),
+                      '<table class="spec pd-block"><caption>%s — %s</caption><tbody>%s</tbody></table>' % (e(D["specTitle"]), e(m["model"]), spec) if spec else "", more, note))
     subject = D["mailSubject"].replace("{name}", name)
     first_subject = subject.replace("{model}", models[0]["model"])
     sub_line = '<p class="pd-sub en" lang="en">%s</p>' % e(g["nameEn"]) if L == "ko" else ""
-    catline = ln(cat, "name", L) + (" · " + sub_name(g, L) if g["category"] == "lighting" else "")
+    catline = ln(cat, "name", L) + (" · " + sub_name(g, L) if cat.get("cardLabel") == "subcategory" and sub_name(g, L) else "")
     crumbs = "".join('<li>%s</li>' % ('<a href="%s">%s</a>' % (p.u(h), e(n)) if i < len(trail) - 1 else '<span aria-current="page">%s</span>' % e(n))
                      for i, (n, h) in enumerate(trail))
     body = '<div class="pd-top"><div class="wrap"><nav aria-label="breadcrumb"><ol class="crumb">%s</ol></nav></div></div>' % crumbs
@@ -589,7 +795,7 @@ def build_detail(L, g, prev_g, next_g):
 <div class="pd-info"><p class="pd-cat">{src}</p><h1>{name}</h1>{sub}{tabs}{panels}
 <div class="pd-cta"><div class="btn-row"><a class="btn btn-solid" data-inquiry data-mailto="{mail}" data-subject="{subj}" href="mailto:{mail}?subject={fs}">{inq}</a>
 <a class="btn btn-line btn-plain" href="tel:{telHref}">{call} {tel}</a></div><p class="fine">{pn}</p></div>
-</div></div></div></section>""".format(stages="".join(stages), src=e(catline + " · " + p.t("common.catalogPage", p=g["sourceCatalogPage"])), name=e(name), sub=sub_line,
+</div></div></div></section>""".format(stages="".join(stages), src=e(catline + (" · " + p.t("common.catalogPage", p=g["sourceCatalogPage"]) if g["sourceCatalogPage"] else "")), name=e(name), sub=sub_line,
                                        tabs=tabs, panels=panels, mail=CO["email"], subj=e(subject), fs=quote(first_subject), inq=e(D["inquiry"]),
                                        telHref=CO["telIntl"].replace("-", ""), call=e(D["call"]), tel=e(CO["tel"] if L == "ko" else CO["telIntl"]), pn=e(D["priceNote"]))
     # 제품 특징
@@ -607,7 +813,7 @@ def build_detail(L, g, prev_g, next_g):
     if len(models) > 1:
         keys = [k for k in ("powerSupply", "materials", "size", "powerConsumption") if len({next((s[L] for s in m["specifications"] if s["key"] == k), "") for m in models}) > 1]
         if not keys:
-            keys = ["size"]
+            keys = [k for k in ("size",) if any(s["key"] == k for m in models for s in m["specifications"])]
         head = "".join("<th scope=\"col\">%s</th>" % e(x) for x in [p.t("common.model"), p.t("common.procurementId"), p.t("common.type"), p.t("common.ledColor")] + [p.t("spec." + k) for k in keys])
         trs = ""
         for m in models:
@@ -618,13 +824,13 @@ def build_detail(L, g, prev_g, next_g):
 <div class="cmp-wrap" tabindex="0" role="region" aria-label="{ct}"><table class="cmp"><thead><tr>{head}</tr></thead><tbody>{trs}</tbody></table></div></div></section>""".format(
             ct=e(D["compareTitle"]), head=head, trs=trs)
     # 관련 설치사례
-    if g["installationCaseIds"]:
-        ids = g["installationCaseIds"]
+    ids = [i for i in g["installationCaseIds"] if i in IMAP]
+    if ids:
         show = ids[:8]
         rel = "".join('<a href="%s" data-lb="rel" data-cap="%s" data-alt="%s">%s</a>'
-                      % (p.a(IMAP[i]["image"]), e("%s · %s" % (ln(SCENE[IMAP[i]["scene"]], "name", L), p.t("common.catalogPage", p=IMAP[i]["sourceCatalogPage"]))),
-                         e(ln(IMAP[i], "alt", L)), inst_img(p, i, thumb=True)) for i in show)
-        q = "?category=road-stud" if g["category"] == "road-stud" else "?scene=" + IMAP[ids[0]]["scene"]
+                      % (p.a(IMAP[i]["image"]), e(" · ".join(x for x in (scene_name(IMAP[i], L), p.t("common.catalogPage", p=IMAP[i]["sourceCatalogPage"]) if IMAP[i]["sourceCatalogPage"] else "") if x)),
+                         e(inst_alt(IMAP[i], L)), inst_img(p, i, thumb=True)) for i in show)
+        q = "?category=" + g["category"] if len({IMAP[i]["scene"] for i in ids}) > 1 else "?scene=" + IMAP[ids[0]]["scene"]
         body += """<section class="sec sec-tight"><div class="wrap"><div class="sec-head"><div><p class="eyebrow">APPLICATIONS</p><h2 class="h2">{rt}</h2></div><p class="lead" style="font-size:.9375rem">{rn}</p></div>
 <div class="rel-grid">{rel}</div><div class="sec-foot"><a class="arrow-link" href="{u}">{va} ({n})</a></div></div></section>""".format(
             rt=e(D["relatedTitle"]), rn=e(D["relatedNoteRoad"] if g["category"] == "road-stud" else D["relatedNoteLighting"]), rel=rel,
@@ -640,7 +846,7 @@ def build_detail(L, g, prev_g, next_g):
         return (SITE_URL + src) if SITE_URL else p.a(src)
     variants = [{"@type": "Product", "name": "%s %s" % (ln(m, "name", L), m["model"]), "model": m["model"], "sku": m["model"], "image": abs_img(m["images"][0]["src"]),
                  "identifier": {"@type": "PropertyValue", "propertyID": "KONEPS", "name": t(L, "common.procurementId"), "value": m["procurementId"]},
-                 "additionalProperty": [{"@type": "PropertyValue", "name": t(L, "spec." + s["key"]), "value": s[L]} for s in m["specifications"]]} for m in models]
+                 "additionalProperty": [{"@type": "PropertyValue", "name": spec_label(s, L), "value": s[L]} for s in m["specifications"]]} for m in models]
     pld = {"@context": "https://schema.org", "@type": "ProductGroup", "name": name, "productGroupID": g["id"], "category": ln(cat, "name", L),
            "brand": {"@type": "Brand", "name": "GreenOne"}, "manufacturer": {"@type": "Organization", "name": ln(CO, "name", L)},
            "image": abs_img(group_image(g)["src"]), "hasVariant": variants}
@@ -648,7 +854,7 @@ def build_detail(L, g, prev_g, next_g):
         pld["description"] = " ".join(x.rstrip(".") + "." for x in desc)
     title = "%s | %s | %s" % (name, " · ".join(m["model"] for m in models[:3]), D["titleSuffix"])
     mdesc = ("%s — %s. %s %s." % (name, ", ".join(m["model"] for m in models), p.t("common.procurementId"), ", ".join(m["procurementId"] for m in models)))[:300]
-    write(p, layout(p, title, mdesc, body, "products", "roadStud" if g["category"] == "road-stud" else "lighting", jsonld(pld) + crumb_ld(p, trail), og_image="assets/img/brand/og.jpg"))
+    write(p, layout(p, title, mdesc, body, "products", nav_key_for_category(g["category"]), jsonld(pld) + crumb_ld(p, trail), og_image="assets/img/brand/og.jpg"))
 
 
 def variant_label(m, g, L):
@@ -677,21 +883,28 @@ def build_applications(L):
             c["id"], e(ln(c, "name", L)), sum(1 for i in INS["items"] if i["category"] == c["id"]))
     scenes = '<button type="button" class="chip" data-scene-btn="" aria-pressed="true">%s</button>' % e(p.t("common.all"))
     scenes += "".join('<button type="button" class="chip" data-scene-btn="%s" data-cat="%s" aria-pressed="false" hidden>%s</button>'
-                      % (s["id"], s["category"], e(ln(s, "name", L).split(" (")[0] if s["id"] == "others" else ln(s, "name", L))) for s in INS["scenes"])
+                      % (s["id"], s["category"], e(ln(s, "name", L).split(" (")[0] if s["id"] == "others" else ln(s, "name", L))) for s in INS["scenes"]
+                      if any(i["scene"] == s["id"] for i in INS["items"]))
     figs = ""
     for it in INS["items"]:
-        s = SCENE[it["scene"]]
-        sname = ln(s, "name", L)
-        if it["category"] == "road-stud":
-            link = p.u("road-stud.html")
+        sname = scene_name(it, L)
+        short = sname.split(" (")[0] if it.get("scene") == "others" else sname
+        rel = [x for x in it["relatedGroupIds"] if x in GMAP]
+        if it["category"] == "road-stud" or not rel:
+            link = p.u(cat_page(it))
         else:
-            link = p.u("products/%s.html" % it["relatedGroupIds"][0])
-        cap = "%s · %s" % (sname, p.t("common.catalogPage", p=it["sourceCatalogPage"]))
+            link = p.u("products/%s.html" % rel[0])
+        title = it.get("title" + ("Ko" if L == "ko" else "En")) or ""
+        page_txt = p.t("common.catalogPage", p=it["sourceCatalogPage"]) if it["sourceCatalogPage"] else ""
+        cap = " · ".join(x for x in (title or sname, page_txt) if x)
+        desc = it.get("desc" + ("Ko" if L == "ko" else "En")) or ""
+        info = " · ".join(str(it[k]) for k in ("region", "project", "date", "client", "model") if it.get(k))
+        extra = "".join('<p class="ap-desc">%s</p>' % e(x) for x in (desc, info) if x)
         figs += ('<figure class="ap" data-fig data-cat="%s" data-scene="%s"><a href="%s" data-lb="ap" data-cap="%s" data-alt="%s" data-link="%s" data-link-text="%s">%s</a>'
-                 '<figcaption><b>%s</b><span>%s</span></figcaption></figure>'
-                 % (it["category"], it["scene"], p.a(it["image"]), e(cap), e(ln(it, "alt", L)), link, e(A["viewProduct"]),
-                    inst_img(p, it["id"], thumb=True), e(sname.split(" (")[0] if it["scene"] == "others" else sname), e(p.t("common.catalogPage", p=it["sourceCatalogPage"]))))
-    body = page_hero(p, A["eyebrow"], A["h1"], A["lead"], trail, inst_img(p, "p47-1", lazy=False)) + """
+                 '<figcaption><b>%s</b><span>%s</span></figcaption>%s</figure>'
+                 % (it["category"], it.get("scene", ""), p.a(it["image"]), e(cap), e(inst_alt(it, L)), link, e(A["viewProduct"]),
+                    inst_img(p, it["id"], thumb=True), e(title or short), e(page_txt), extra))
+    body = page_hero(p, A["eyebrow"], A["h1"], A["lead"], trail) + """
 <section class="sec sec-tight"><div class="wrap" data-ap>
 <div class="ap-bar"><div class="ap-cats" role="group" aria-label="{h1}">{cats}</div>
 <div class="tb-row" data-scene-row hidden><span class="tb-label">{sc}</span><div class="chips">{scenes}</div></div></div>
@@ -703,20 +916,32 @@ def build_applications(L):
 
 def build_resources(L):
     p = P(L, "resources.html"); R = TXT[L]["resources"]
+    sfx = "Ko" if L == "ko" else "En"
     trail = [(p.t("common.home"), "index.html"), (R["h1"], "resources.html")]
-    size = os.path.getsize(os.path.join(ROOT, CO["catalogFile"].replace("/", os.sep))) / 1048576
+
+    def fsize(path):
+        fp = os.path.join(ROOT, path.replace("/", os.sep))
+        return "%.1f MB" % (os.path.getsize(fp) / 1048576) if os.path.exists(fp) else ""
+    prim = next((d for d in DL["items"] if d.get("primary")), None)
+    hi = CO["site"].get("heroImage") or PLACEHOLDER
+    card = ""
+    if prim:
+        card = """<article class="res-card"><div class="res-cover">{cover}<div class="res-cover-logo">{logo}</div></div>
+<div class="res-body"><p class="eyebrow">PRODUCT CATALOG</p><h2>{ct}</h2><p>{cd}</p><p class="res-meta">{cm}</p>
+<a class="btn btn-solid btn-dl" href="{cat}" download>{dl}</a></div></article>""".format(
+            cover=img(p.a(hi.get("src900") or hi["src"]), TXT[L]["home"]["hero"]["imageAlt"], 900, 798), logo=img(p.a("assets/img/brand/logo.png"), "GreenOne", 750, 140),
+            ct=e(prim.get("title" + sfx) or R["catalogTitle"]), cd=e(prim.get("desc" + sfx) or R["catalogDesc"]),
+            cm=e(R["catalogMeta"].replace("{size}", fsize(prim["file"]))), cat=p.a(prim["file"]), dl=e(R["download"]))
+    others = "".join('<div class="res-row"><h2 class="h3">%s</h2><p>%s</p><a class="btn btn-line btn-sm btn-dl" href="%s" download>%s</a></div>'
+                     % (e(d.get("title" + sfx) or d.get("titleKo") or ""), e(" · ".join(x for x in (d.get("desc" + sfx) or "", fsize(d["file"]), d.get("date") or "") if x)), p.a(d["file"]), e(R["download"]))
+                     for d in DL["items"] if not d.get("primary"))
     body = page_hero(p, R["eyebrow"], R["h1"], R["lead"], trail) + """
 <section class="sec sec-tight"><div class="wrap">
-<article class="res-card"><div class="res-cover">{cover}<div class="res-cover-logo">{logo}</div></div>
-<div class="res-body"><p class="eyebrow">PRODUCT CATALOG</p><h2>{ct}</h2><p>{cd}</p><p class="res-meta">{cm}</p>
-<a class="btn btn-solid btn-dl" href="{cat}" download>{dl}</a></div></article>
-<div class="res-rows">
+{card}
+<div class="res-rows">{others}
 <div class="res-row"><h2 class="h3">{t1}</h2><p>{d1}</p><a class="btn btn-line btn-sm" href="{u1}">{c1}</a></div>
 <div class="res-row"><h2 class="h3">{t2}</h2><p>{d2}</p><a class="btn btn-line btn-sm" href="{u2}">{c2}</a></div>
-</div></div></section>""".format(cover=img(p.a("assets/img/hero/bridge-night-900.webp"), TXT[L]["home"]["hero"]["imageAlt"], 900, 798),
-                                 logo=img(p.a("assets/img/brand/logo.png"), "GreenOne", 750, 140), ct=e(R["catalogTitle"]), cd=e(R["catalogDesc"]),
-                                 cm=e(R["catalogMeta"].replace("{size}", "%.1f MB" % size)), cat=p.a(CO["catalogFile"]), dl=e(R["download"]),
-                                 t1=e(R["certTitle"]), d1=e(R["certDesc"]), u1=p.u("certificates.html"), c1=e(R["certCta"]),
+</div></div></section>""".format(card=card, others=others, t1=e(R["certTitle"]), d1=e(R["certDesc"]), u1=p.u("certificates.html"), c1=e(R["certCta"]),
                                  t2=e(R["requestTitle"]), d2=e(R["requestDesc"]), u2=p.u("contact.html"), c2=e(p.t("nav.contact"))) + cta_band(p)
     write(p, layout(p, R["title"], R["description"], body, "resources", "", crumb_ld(p, trail)))
 
@@ -792,7 +1017,7 @@ def build_root():
 </html>
 """)
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("User-agent: *\nAllow: /\n" + ("Sitemap: %ssitemap.xml\n" % SITE_URL if SITE_URL else ""))
+        f.write("User-agent: *\nAllow: /\nDisallow: /admin/\n" + ("Sitemap: %ssitemap.xml\n" % SITE_URL if SITE_URL else ""))
     sm = os.path.join(ROOT, "sitemap.xml")
     if SITE_URL:
         today = datetime.date.today().isoformat()
@@ -808,13 +1033,24 @@ def build_root():
     open(os.path.join(ROOT, ".nojekyll"), "w").close()
 
 
+def clean_products():
+    """삭제·비공개된 제품의 예전 상세페이지 파일이 남지 않도록 생성 전에 비운다."""
+    for L in ("ko", "en"):
+        d = os.path.join(ROOT, L, "products")
+        if os.path.isdir(d):
+            for f in os.listdir(d):
+                if f.endswith(".html"):
+                    os.remove(os.path.join(d, f))
+
+
 def main():
+    clean_products()
     for L in ("ko", "en"):
         build_home(L)
         build_about(L)
-        build_list(L, "road-stud", "road-stud.html", "p14-3", "roadStud")
-        build_list(L, "lighting", "lighting.html", "p43-3", "lighting")
-        for c in ("road-stud", "lighting"):
+        for C in PR["categories"]:
+            build_list(L, C)
+        for c in [C["id"] for C in PR["categories"]]:
             gs = [g for g in GROUPS if g["category"] == c]
             for i, g in enumerate(gs):
                 build_detail(L, g, gs[i - 1] if i else None, gs[i + 1] if i + 1 < len(gs) else None)

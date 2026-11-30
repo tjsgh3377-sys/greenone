@@ -1,0 +1,4 @@
+{
+ "_about": "페이지별 검색 설정. 키는 언어 폴더 안의 경로(예: about.html, products/lt-curb.html). noindex / ogImage / titleKo·titleEn / descKo·descEn 을 지정할 수 있다.",
+ "pages": {}
+}

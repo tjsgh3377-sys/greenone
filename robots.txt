@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 Sitemap: https://tjsgh3377-sys.github.io/greenone/sitemap.xml

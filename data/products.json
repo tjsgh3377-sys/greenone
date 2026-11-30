@@ -1,17 +1,39 @@
 {
- "_about": "그린원 최종 카탈로그(PDF 26쪽) 기준 제품 데이터. price/priceBasis 는 내부 보관용이며 홈페이지에는 노출하지 않는다. 수정 후 python tools/build.py 실행.",
+ "_about": "그린원 제품 데이터. 관리자 페이지(/admin/)에서 수정한다. price/priceBasis 는 내부 보관용이며 홈페이지에 노출하지 않는다.",
  "categories": [
   {
    "id": "road-stud",
    "nameKo": "도로표지병",
    "nameEn": "Road Stud",
-   "page": "road-stud.html"
+   "page": "road-stud.html",
+   "published": true,
+   "eyebrow": "ROAD STUD",
+   "leadKo": "배터리형, 하이브리드형, 태양광형, 전기형 LED 도로표지병과 Ø138 표지병의 모듈교체용 제품입니다. 차도, 이면도로, 횡단보도, 산책로, 자전거도로 등에 적용됩니다.",
+   "leadEn": "Battery, hybrid, solar and mains-powered LED road studs and replacement modules for the Ø138 stud — for carriageways, alleys, crosswalks, trails and bicycle paths.",
+   "seoTitleKo": "도로표지병 | LED · 태양광 · 하이브리드 도로표지병 | 그린원",
+   "seoTitleEn": "Road Stud | LED, Solar & Hybrid Road Studs | GreenOne",
+   "seoDescKo": "그린원 LED 도로표지병 — 배터리형, 하이브리드형, 태양광형, 전기형 및 Ø138 모듈교체용. 모델명과 나라장터 식별번호, 제품 사양을 확인하세요.",
+   "seoDescEn": "GreenOne LED road studs — battery, hybrid, solar and mains-powered types and Ø138 replacement modules. Check model names, KONEPS identification numbers and specifications.",
+   "cardLabel": "category",
+   "showPowerFilter": false,
+   "columns": 3
   },
   {
    "id": "lighting",
    "nameKo": "LED 경관조명",
    "nameEn": "LED Landscape Lighting",
-   "page": "lighting.html"
+   "page": "lighting.html",
+   "published": true,
+   "eyebrow": "LED LANDSCAPE LIGHTING",
+   "leadKo": "교량과 난간, 공원과 산책로, 건축물과 수변공간까지. 설치 환경에 맞춰 선택할 수 있는 도시경관 조명 제품입니다.",
+   "leadEn": "From bridges and railings to parks, walking paths, architecture and waterfronts — architectural lighting fixtures to suit every installation environment.",
+   "seoTitleKo": "LED 경관조명 | 라인조명 · 투광조명 · 지중등 | 그린원",
+   "seoTitleEn": "LED Landscape Lighting | Linear Light, Floodlight, In-ground Light | GreenOne",
+   "seoDescKo": "그린원 LED 경관조명 — 라인조명, 벽부등, 경계석조명, 로고젝터, 공원등·보안등, 바닥매립등, 펜스기둥조명, 볼라드 조명, 투광조명, 지중등, 열주등.",
+   "seoDescEn": "GreenOne LED landscape lighting — line lighting, wall lights, curb stone lighting, logo projectors, park and security lights, recessed floor lights, fence post lights, bollard lights, floodlights, in-ground lights and column lights.",
+   "cardLabel": "subcategory",
+   "showPowerFilter": true,
+   "columns": 4
   }
  ],
  "subcategories": [
@@ -286,7 +308,8 @@
      "modelSource": {
       "specTable": "HOR-138WB",
       "imageCaption": "HOR-138WB"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-138yb",
@@ -344,7 +367,8 @@
      "modelSource": {
       "specTable": "HOR-138YB",
       "imageCaption": "HOR-138YB"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -354,7 +378,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "battery"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "rs-138-hybrid",
@@ -467,7 +492,8 @@
      "modelSource": {
       "specTable": "HOR-138WH",
       "imageCaption": "HOR-138WH"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-138yh",
@@ -525,7 +551,8 @@
      "modelSource": {
       "specTable": "HOR-138YH",
       "imageCaption": "HOR-138YH"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -535,7 +562,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "hybrid"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "rs-138-solar",
@@ -648,7 +676,8 @@
      "modelSource": {
       "specTable": "HOR-138WS",
       "imageCaption": "HOR-138WS"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-138ys",
@@ -706,7 +735,8 @@
      "modelSource": {
       "specTable": "HOR-138YS",
       "imageCaption": "HOR-138YS"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -729,7 +759,8 @@
    "verificationStatus": "verified",
    "powerTypes": [
     "solar"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "rs-113-module",
@@ -854,7 +885,8 @@
      "modelSource": {
       "specTable": "HOR-WBI",
       "imageCaption": "HOR-WBI"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-ybi",
@@ -912,7 +944,8 @@
      "modelSource": {
       "specTable": "HOR-YBI",
       "imageCaption": "HOR-YBI"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-113whi",
@@ -970,7 +1003,8 @@
      "modelSource": {
       "specTable": "HOR-113WHI",
       "imageCaption": "HOR-113WHI"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-113yhi",
@@ -1028,7 +1062,8 @@
      "modelSource": {
       "specTable": "HOR-113YHI",
       "imageCaption": "HOR-113YHI"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-113wsi",
@@ -1086,7 +1121,8 @@
      "modelSource": {
       "specTable": "HOR-113WSI",
       "imageCaption": "HOR-113WSI"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-113ysi",
@@ -1144,7 +1180,8 @@
      "modelSource": {
       "specTable": "HOR-113YSI",
       "imageCaption": "HOR-113YSI"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
@@ -1152,7 +1189,8 @@
     "battery",
     "hybrid",
     "solar"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "rs-125-electric",
@@ -1271,7 +1309,8 @@
      "modelSource": {
       "specTable": "HOR-WC125",
       "imageCaption": "HOR-WC125"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-yc125",
@@ -1334,14 +1373,16 @@
      "modelSource": {
       "specTable": "HOR-YC125",
       "imageCaption": "HOR-YC125"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "rs-196-electric",
@@ -1461,7 +1502,8 @@
      "modelSource": {
       "specTable": "HOR-WC196",
       "imageCaption": "HOR-WC196"
-     }
+     },
+     "published": true
     },
     {
      "id": "hor-yc196",
@@ -1524,14 +1566,16 @@
      "modelSource": {
       "specTable": "HOR-YC196",
       "imageCaption": "HOR-YC196"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-line-bar",
@@ -1633,7 +1677,8 @@
      "productGroup": "lt-line-bar",
      "priceBasis": "납품하차도 기준",
      "sourceCatalogPage": "16",
-     "sourcePdfPage": 9
+     "sourcePdfPage": 9,
+     "published": true
     },
     {
      "id": "line-1000ba-15b",
@@ -1698,7 +1743,8 @@
      "productGroup": "lt-line-bar",
      "priceBasis": "납품하차도 기준",
      "sourceCatalogPage": "16",
-     "sourcePdfPage": 9
+     "sourcePdfPage": 9,
+     "published": true
     },
     {
      "id": "line-1000fl-10",
@@ -1764,7 +1810,8 @@
      "productGroup": "lt-line-bar",
      "priceBasis": "납품하차도 기준",
      "sourceCatalogPage": "16",
-     "sourcePdfPage": 9
+     "sourcePdfPage": 9,
+     "published": true
     }
    ],
    "issueRefs": [
@@ -1774,7 +1821,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-wall",
@@ -1872,7 +1920,8 @@
      "productGroup": "lt-wall",
      "priceBasis": "납품하차도 기준",
      "sourceCatalogPage": "18",
-     "sourcePdfPage": 10
+     "sourcePdfPage": 10,
+     "published": true
     },
     {
      "id": "wall-109wa",
@@ -1938,7 +1987,8 @@
      "productGroup": "lt-wall",
      "priceBasis": "납품하차도 기준",
      "sourceCatalogPage": "18",
-     "sourcePdfPage": 10
+     "sourcePdfPage": 10,
+     "published": true
     }
    ],
    "issueRefs": [
@@ -1950,7 +2000,8 @@
    "powerTypes": [
     "solar",
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-curb",
@@ -2050,7 +2101,8 @@
      "modelSource": {
       "specTable": "HOL-19-C-1",
       "imageCaption": "HOL-19-C-1"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-155-h",
@@ -2115,7 +2167,8 @@
      "modelSource": {
       "specTable": "HOL-155-H",
       "imageCaption": "HOL-155-H"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-155-b",
@@ -2180,7 +2233,8 @@
      "modelSource": {
       "specTable": "HOL-155-B",
       "imageCaption": "HOL-155-B"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -2192,7 +2246,8 @@
     "battery",
     "hybrid",
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-logo-projector",
@@ -2292,7 +2347,8 @@
      "modelSource": {
       "specTable": "HOL-LL50W-CU",
       "imageCaption": "HOL-LL50W-CU"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll80w-cu",
@@ -2355,7 +2411,8 @@
      "modelSource": {
       "specTable": "HOL-LL80W-CU",
       "imageCaption": "HOL-LL80W-CU"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll100w-cu",
@@ -2418,7 +2475,8 @@
      "modelSource": {
       "specTable": "HOL-LL100W-CU",
       "imageCaption": "HOL-LL100W-CU"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
@@ -2426,7 +2484,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-park",
@@ -2524,7 +2583,8 @@
      "modelSource": {
       "specTable": "HOL-LL80W-Butterfly",
       "imageCaption": "HOL-LL80W-Butterfly"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll80w-seagull",
@@ -2587,7 +2647,8 @@
      "modelSource": {
       "specTable": "HOL-LL80W-Seagull",
       "imageCaption": "HOL-LL80W-Seagull"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
@@ -2595,7 +2656,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-security-50-30",
@@ -2688,7 +2750,8 @@
      "modelSource": {
       "specTable": "HOL-50S, 50W",
       "imageCaption": "HOL-50S, 50W"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll30s-3m",
@@ -2746,7 +2809,8 @@
      "modelSource": {
       "specTable": "HOL-LL30S-3M",
       "imageCaption": "HOL-LL30S-3M"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -2756,7 +2820,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "solar"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-security-25",
@@ -2849,7 +2914,8 @@
      "modelSource": {
       "specTable": "HOL-25S",
       "imageCaption": "HOL-25S"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
@@ -2857,7 +2923,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "solar"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-accent",
@@ -2957,7 +3024,8 @@
      "productGroup": "lt-accent",
      "priceBasis": "납품하차도 기준",
      "sourceCatalogPage": "29",
-     "sourcePdfPage": 15
+     "sourcePdfPage": 15,
+     "published": true
     },
     {
      "id": "hol-138s",
@@ -3025,7 +3093,8 @@
      "productGroup": "lt-accent",
      "priceBasis": "납품하차도 기준",
      "sourceCatalogPage": "29",
-     "sourcePdfPage": 15
+     "sourcePdfPage": 15,
+     "published": true
     },
     {
      "id": "hol-275-10",
@@ -3092,7 +3161,8 @@
      "modelSource": {
       "specTable": "HOL-275-10",
       "imageCaption": "HOL-275-10"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -3106,7 +3176,8 @@
     "battery",
     "solar",
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-floor-square",
@@ -3214,7 +3285,8 @@
      "modelSource": {
       "specTable": "HOL-222-60S",
       "imageCaption": "HOL-222-60S"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-118-60s",
@@ -3281,7 +3353,8 @@
      "modelSource": {
       "specTable": "HOL-118-60S",
       "imageCaption": "HOL-118-60S"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
@@ -3289,7 +3362,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "solar"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-floor-round",
@@ -3397,7 +3471,8 @@
      "modelSource": {
       "specTable": "HOL-120-60S",
       "imageCaption": "HOL-120-60S"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-96-47s",
@@ -3464,7 +3539,8 @@
      "modelSource": {
       "specTable": "HOL-96-47S",
       "imageCaption": "HOL-96-47S"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-67-30s",
@@ -3531,7 +3607,8 @@
      "modelSource": {
       "specTable": "HOL-67-30S",
       "imageCaption": "HOL-67-30S"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
@@ -3539,7 +3616,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "solar"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-fence-square",
@@ -3643,7 +3721,8 @@
      "modelSource": {
       "specTable": "HOL-157-S",
       "imageCaption": "HOL-157-S"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-157-h",
@@ -3708,7 +3787,8 @@
      "modelSource": {
       "specTable": "HOL-157-H",
       "imageCaption": "HOL-157-H"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-157-b",
@@ -3785,7 +3865,8 @@
      "modelSource": {
       "specTable": "HOL-157-B",
       "imageCaption": "HOL-157-B"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -3798,7 +3879,8 @@
     "hybrid",
     "solar",
     "unconfirmed"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-fence-round",
@@ -3902,7 +3984,8 @@
      "modelSource": {
       "specTable": "HOL-110-S",
       "imageCaption": "HOL-110-S"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-110-h",
@@ -3967,7 +4050,8 @@
      "modelSource": {
       "specTable": "HOL-110-H",
       "imageCaption": "HOL-110-H"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-110-c",
@@ -4034,7 +4118,8 @@
      "modelSource": {
       "specTable": "HOL-110-C",
       "imageCaption": "HOL-110-C"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -4046,7 +4131,8 @@
     "hybrid",
     "solar",
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-bollard",
@@ -4144,7 +4230,8 @@
      "modelSource": {
       "specTable": "HOL-800BOL",
       "imageCaption": "HOL-800BOL"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-300bol",
@@ -4207,7 +4294,8 @@
      "modelSource": {
       "specTable": "HOL-300BOL",
       "imageCaption": "HOL-300BOL"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-110bol",
@@ -4273,7 +4361,8 @@
      "modelSource": {
       "specTable": "HOL-110BOL",
       "imageCaption": "HOL-110BOL"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-150bol",
@@ -4339,7 +4428,8 @@
      "modelSource": {
       "specTable": "HOL-150BOL",
       "imageCaption": "HOL-150BOL"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -4349,7 +4439,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-linear",
@@ -4451,7 +4542,8 @@
      "modelSource": {
       "specTable": "HOL-1000BA-15",
       "imageCaption": "HOL-1000BA-15"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-1000ba-b15",
@@ -4516,7 +4608,8 @@
      "modelSource": {
       "specTable": "HOL-1000BA-B15",
       "imageCaption": "HOL-1000BA-B15"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-1000ba-7a",
@@ -4581,7 +4674,8 @@
      "modelSource": {
       "specTable": "HOL-1000BA-7A",
       "imageCaption": "HOL-1000BA-7A"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-1000ba-7b",
@@ -4646,7 +4740,8 @@
      "modelSource": {
       "specTable": "HOL-1000BA-7B",
       "imageCaption": "HOL-1000BA-7B"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -4656,7 +4751,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-linear-flood",
@@ -4754,7 +4850,8 @@
      "modelSource": {
       "specTable": "HOL-1000BA-18F",
       "imageCaption": "HOL-1000BA-18F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-1000ba-24f",
@@ -4815,7 +4912,8 @@
      "modelSource": {
       "specTable": "HOL-1000BA-24F",
       "imageCaption": "HOL-1000BA-24F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-1000ba-36f",
@@ -4876,7 +4974,8 @@
      "modelSource": {
       "specTable": "HOL-1000BA-36F",
       "imageCaption": "HOL-1000BA-36F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-1000ba-54f",
@@ -4937,7 +5036,8 @@
      "modelSource": {
       "specTable": "HOL-1000BA-54F",
       "imageCaption": "HOL-1000BA-54F"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -4947,7 +5047,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-flood-125",
@@ -5040,7 +5141,8 @@
      "modelSource": {
       "specTable": "HOL-125C-12F",
       "imageCaption": "HOL-125C-12F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-125c-18f",
@@ -5101,7 +5203,8 @@
      "modelSource": {
       "specTable": "HOL-125C-18F",
       "imageCaption": "HOL-125C-18F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-125c-24f",
@@ -5162,7 +5265,8 @@
      "modelSource": {
       "specTable": "HOL-125C-24F",
       "imageCaption": "HOL-125C-24F"
-     }
+     },
+     "published": true
     }
    ],
    "verificationStatus": "verified",
@@ -5170,7 +5274,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-flood-160-217",
@@ -5256,7 +5361,8 @@
      "modelSource": {
       "specTable": "HOL-160C-36F",
       "imageCaption": "HOL-160C-36F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-160c-42f",
@@ -5317,7 +5423,8 @@
      "modelSource": {
       "specTable": "HOL-160C-42F",
       "imageCaption": "HOL-160C-42F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-217c-54f",
@@ -5378,7 +5485,8 @@
      "modelSource": {
       "specTable": "HOL-217C-54F",
       "imageCaption": "HOL-217C-54F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-217c-72f",
@@ -5439,7 +5547,8 @@
      "modelSource": {
       "specTable": "HOL-217C-72F",
       "imageCaption": "HOL-217C-72F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-217c-108f",
@@ -5502,7 +5611,8 @@
      "modelSource": {
       "specTable": "HOL-217C-108F",
       "imageCaption": "HOL-217C-108F"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-217c-108fb",
@@ -5565,7 +5675,8 @@
      "modelSource": {
       "specTable": "HOL-217C-108FB",
       "imageCaption": "HOL-217C-108FB"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -5591,7 +5702,8 @@
    },
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-inground-round",
@@ -5681,7 +5793,8 @@
      "modelSource": {
       "specTable": "HOL-LL100-C12",
       "imageCaption": "HOL-LL100-C12"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll140-c18",
@@ -5742,7 +5855,8 @@
      "modelSource": {
       "specTable": "HOL-LL140-C18",
       "imageCaption": "HOL-LL140-C18"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll180-c36",
@@ -5803,7 +5917,8 @@
      "modelSource": {
       "specTable": "HOL-LL180-C36",
       "imageCaption": "HOL-LL180-C36"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll220-c54",
@@ -5864,7 +5979,8 @@
      "modelSource": {
       "specTable": "HOL-LL220-C54",
       "imageCaption": "HOL-LL220-C54"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll220-c72",
@@ -5925,7 +6041,8 @@
      "modelSource": {
       "specTable": "HOL-LL220-C72",
       "imageCaption": "HOL-LL220-C72"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -5935,7 +6052,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-inground-linear",
@@ -6023,7 +6141,8 @@
      "modelSource": {
       "specTable": "HOL-LL1010-C15",
       "imageCaption": "HOL-LL1010-C15"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll1010-c36",
@@ -6084,7 +6203,8 @@
      "modelSource": {
       "specTable": "HOL-LL1010-C36",
       "imageCaption": "HOL-LL1010-C36"
-     }
+     },
+     "published": true
     },
     {
      "id": "hol-ll1010-c72",
@@ -6147,7 +6267,8 @@
      "productGroup": "lt-inground-linear",
      "priceBasis": "납품하차도 기준",
      "sourceCatalogPage": "50",
-     "sourcePdfPage": 26
+     "sourcePdfPage": 26,
+     "published": true
     }
    ],
    "issueRefs": [
@@ -6157,7 +6278,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   },
   {
    "id": "lt-column",
@@ -6243,7 +6365,8 @@
      "modelSource": {
       "specTable": "HOL-2000-120",
       "imageCaption": "HOL-2000-120"
-     }
+     },
+     "published": true
     }
    ],
    "issueRefs": [
@@ -6253,7 +6376,8 @@
    "pendingDescription": null,
    "powerTypes": [
     "electric"
-   ]
+   ],
+   "published": true
   }
  ]
 }

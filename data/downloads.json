@@ -1,0 +1,16 @@
+{
+ "_about": "자료실 파일. primary 가 true 인 항목이 홈페이지 전체의 카탈로그 다운로드 버튼에 연결된다.",
+ "items": [
+  {
+   "id": "catalog",
+   "primary": true,
+   "published": true,
+   "titleKo": "국·영문 통합 제품 카탈로그",
+   "titleEn": "Product Catalog (Korean / English)",
+   "descKo": "도로표지병과 LED 경관조명 전 제품의 사양, 나라장터 식별번호, 설치사례가 수록된 국문·영문 통합 카탈로그입니다.",
+   "descEn": "A bilingual catalog covering specifications, KONEPS identification numbers and installation examples for all road stud and LED landscape lighting products.",
+   "file": "assets/docs/GreenOne_Catalog.pdf",
+   "date": "2026-11-26"
+  }
+ ]
+}

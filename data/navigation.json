@@ -1,0 +1,95 @@
+{
+ "_about": "헤더·모바일 메뉴·푸터가 공유하는 메뉴. categoryId 가 있는 항목은 해당 제품 카테고리 이름과 주소를 따른다.",
+ "items": [
+  {
+   "id": "about",
+   "href": "about.html",
+   "labelKo": "회사소개",
+   "labelEn": "About Us",
+   "visible": true,
+   "children": [
+    {
+     "id": "overview",
+     "href": "about.html",
+     "labelKo": "기업소개",
+     "labelEn": "Company Overview",
+     "visible": true
+    },
+    {
+     "id": "greeting",
+     "href": "greeting.html",
+     "labelKo": "대표이사 인사말",
+     "labelEn": "CEO Message",
+     "visible": true
+    },
+    {
+     "id": "philosophy",
+     "href": "philosophy.html",
+     "labelKo": "경영이념",
+     "labelEn": "Management Philosophy",
+     "visible": true
+    },
+    {
+     "id": "certificates",
+     "href": "certificates.html",
+     "labelKo": "인증현황",
+     "labelEn": "Certificates",
+     "visible": true
+    },
+    {
+     "id": "location",
+     "href": "location.html",
+     "labelKo": "오시는 길",
+     "labelEn": "Location",
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "products",
+   "href": "",
+   "labelKo": "제품소개",
+   "labelEn": "Products",
+   "visible": true,
+   "children": [
+    {
+     "id": "roadStud",
+     "href": "road-stud.html",
+     "labelKo": "도로표지병",
+     "labelEn": "Road Stud",
+     "visible": true,
+     "categoryId": "road-stud"
+    },
+    {
+     "id": "lighting",
+     "href": "lighting.html",
+     "labelKo": "LED 경관조명",
+     "labelEn": "LED Landscape Lighting",
+     "visible": true,
+     "categoryId": "lighting"
+    }
+   ]
+  },
+  {
+   "id": "applications",
+   "href": "applications.html",
+   "labelKo": "설치사례",
+   "labelEn": "Applications",
+   "visible": true
+  },
+  {
+   "id": "resources",
+   "href": "resources.html",
+   "labelKo": "자료실",
+   "labelEn": "Resources",
+   "visible": true
+  },
+  {
+   "id": "contact",
+   "href": "contact.html",
+   "labelKo": "문의하기",
+   "labelEn": "Contact",
+   "visible": true
+  }
+ ]
+}

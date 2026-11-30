@@ -23,31 +23,41 @@ def J(n):
 
 
 PR, INS, CERT, CO = J("products.json"), J("installations.json"), J("certificates.json"), J("company.json")
-groups = PR["groups"]
+_on = lambda x: x.get("published", True) and not x.get("deleted")
+_cats = {c["id"] for c in PR["categories"] if _on(c)}
+groups = []
+for g in PR["groups"]:
+    if _on(g) and g.get("category") in _cats:
+        g["models"] = [m for m in g.get("models", []) if _on(m)]
+        if g["models"]:
+            groups.append(g)
+INS["items"] = [i for i in INS["items"] if _on(i)]
+CERT["items"] = [c for c in CERT["items"] if _on(c)]
 models = [m for g in groups for m in g["models"]]
+BASELINE = "--catalog-baseline" in sys.argv  # 카탈로그 원본 수량(26/76/66/7)과 같은지까지 확인
 REQ = ["id", "category", "subcategory", "productGroup", "nameKo", "nameEn", "model", "powerType", "ledColors", "procurementId", "price", "priceBasis",
        "images", "specifications", "sourceCatalogPage", "sourcePdfPage", "verificationStatus"]
 for m in models:
-    for k in REQ:
+    for k in (REQ if BASELINE else ("id", "model")):
         if k not in m:
-            fail.append("model %s: missing field %s" % (m["id"], k))
-    for im in m["images"]:
+            fail.append("model %s: missing field %s" % (m.get("id"), k))
+    for im in m.get("images", []):
         if not os.path.exists(os.path.join(ROOT, im["src"])):
             fail.append("missing product image " + im["src"])
 for g in groups:
-    for k in ("descriptionKo", "descriptionEn", "installationCaseIds", "sourceCatalogPage", "sourcePdfPage", "verificationStatus"):
+    for k in (("descriptionKo", "descriptionEn", "installationCaseIds", "sourceCatalogPage", "sourcePdfPage", "verificationStatus") if BASELINE else ()):
         if k not in g:
             fail.append("group %s: missing field %s" % (g["id"], k))
-    if len(g["descriptionKo"]) != len(g["descriptionEn"]):
+    if BASELINE and len(g["descriptionKo"]) != len(g["descriptionEn"]):
         fail.append("group %s: ko/en description count differs" % g["id"])
 iids = {i["id"] for i in INS["items"]}
 for i in INS["items"]:
     for k in ("image", "thumb"):
-        if not os.path.exists(os.path.join(ROOT, i[k])):
+        if i.get(k) and not os.path.exists(os.path.join(ROOT, i[k])):
             fail.append("missing installation image " + i[k])
 for g in groups:
-    for c in g["installationCaseIds"]:
-        if c not in iids:
+    for c in (g.get("installationCaseIds") or []):
+        if BASELINE and c not in iids:
             fail.append("group %s: unknown installation %s" % (g["id"], c))
 for c in CERT["items"]:
     if not os.path.exists(os.path.join(ROOT, c["image"])):
@@ -68,9 +78,10 @@ print("  확인 필요:", ", ".join(m["model"] for m in review))
 print("설치사례 사진 %d (도로표지병 %d / LED 경관조명 %d)" % (len(INS["items"]), sum(i["category"] == "road-stud" for i in INS["items"]),
                                                   sum(i["category"] == "lighting" for i in INS["items"])))
 print("인증서 %d" % len(CERT["items"]))
-if (rs, lt, len(models), len(INS["items"]), len(CERT["items"])) != ((6, 16), (20, 60), 76, 66, 7):
+if BASELINE and (rs, lt, len(models), len(INS["items"]), len(CERT["items"])) != ((6, 16), (20, 60), 76, 66, 7):
     fail.append("counts differ from catalog checklist")
-if len({m["procurementId"] for m in models}) != len(models):
+_p = [m["procurementId"] for m in models if m.get("procurementId")]
+if BASELINE and len(set(_p)) != len(_p):
     fail.append("duplicate procurement id")
 
 # ── HTML 링크 검사 ──
@@ -116,7 +127,7 @@ for g in groups:
     for L in ("ko", "en"):
         src = pages["%s/products/%s.html" % (L, g["id"])]
         for m in g["models"]:
-            if m["model"] not in src or m["procurementId"] not in src:
+            if m["model"] not in src or (m.get("procurementId") or "") not in src:
                 fail.append("%s/products/%s.html: model %s or id missing" % (L, g["id"], m["model"]))
         if re.search(r"\d{1,3}(,\d{3})+\s*원", src) or "납품하차도" in src:
             fail.append("%s/products/%s.html: price exposed" % (L, g["id"]))
@@ -150,7 +161,7 @@ for L in ("ko", "en"):
 BAN = ["ecoday", "에코데이", "김정기", "574-1770", "574-1772", "ecoday-road", "거북로", "테크피아", "ecoday-en", "haodesign", "EDBL-", "영북로", "음봉"]
 hits = 0
 for dp, dn, fs in os.walk(ROOT):
-    dn[:] = [d for d in dn if d not in (".git", ".claude", "__pycache__")]
+    dn[:] = [d for d in dn if d not in (".git", ".claude", "__pycache__", "node_modules")]
     for f in fs:
         if not f.lower().endswith((".html", ".css", ".js", ".json", ".xml", ".txt", ".py")):
             continue

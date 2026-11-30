@@ -302,7 +302,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "10",
-   "sourcePdfPage": 6
+   "sourcePdfPage": 6,
+   "published": true
   },
   {
    "id": "p10-2",
@@ -324,7 +325,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "10",
-   "sourcePdfPage": 6
+   "sourcePdfPage": 6,
+   "published": true
   },
   {
    "id": "p10-3",
@@ -346,7 +348,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "10",
-   "sourcePdfPage": 6
+   "sourcePdfPage": 6,
+   "published": true
   },
   {
    "id": "p11-1",
@@ -368,7 +371,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "11",
-   "sourcePdfPage": 6
+   "sourcePdfPage": 6,
+   "published": true
   },
   {
    "id": "p11-2",
@@ -390,7 +394,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "11",
-   "sourcePdfPage": 6
+   "sourcePdfPage": 6,
+   "published": true
   },
   {
    "id": "p11-3",
@@ -412,7 +417,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "11",
-   "sourcePdfPage": 6
+   "sourcePdfPage": 6,
+   "published": true
   },
   {
    "id": "p12-1",
@@ -434,7 +440,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "12",
-   "sourcePdfPage": 7
+   "sourcePdfPage": 7,
+   "published": true
   },
   {
    "id": "p12-2",
@@ -456,7 +463,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "12",
-   "sourcePdfPage": 7
+   "sourcePdfPage": 7,
+   "published": true
   },
   {
    "id": "p12-3",
@@ -478,7 +486,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "12",
-   "sourcePdfPage": 7
+   "sourcePdfPage": 7,
+   "published": true
   },
   {
    "id": "p13-1",
@@ -500,7 +509,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "13",
-   "sourcePdfPage": 7
+   "sourcePdfPage": 7,
+   "published": true
   },
   {
    "id": "p13-2",
@@ -522,7 +532,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "13",
-   "sourcePdfPage": 7
+   "sourcePdfPage": 7,
+   "published": true
   },
   {
    "id": "p13-3",
@@ -544,7 +555,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "13",
-   "sourcePdfPage": 7
+   "sourcePdfPage": 7,
+   "published": true
   },
   {
    "id": "p14-1",
@@ -566,7 +578,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "14",
-   "sourcePdfPage": 8
+   "sourcePdfPage": 8,
+   "published": true
   },
   {
    "id": "p14-2",
@@ -588,7 +601,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "14",
-   "sourcePdfPage": 8
+   "sourcePdfPage": 8,
+   "published": true
   },
   {
    "id": "p14-3",
@@ -610,7 +624,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "14",
-   "sourcePdfPage": 8
+   "sourcePdfPage": 8,
+   "published": true
   },
   {
    "id": "p15-1",
@@ -632,7 +647,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "15",
-   "sourcePdfPage": 8
+   "sourcePdfPage": 8,
+   "published": true
   },
   {
    "id": "p15-2",
@@ -654,7 +670,8 @@
     "rs-196-electric"
    ],
    "sourceCatalogPage": "15",
-   "sourcePdfPage": 8
+   "sourcePdfPage": 8,
+   "published": true
   },
   {
    "id": "p17-1",
@@ -671,7 +688,8 @@
     "lt-line-bar"
    ],
    "sourceCatalogPage": "17",
-   "sourcePdfPage": 9
+   "sourcePdfPage": 9,
+   "published": true
   },
   {
    "id": "p17-2",
@@ -688,7 +706,8 @@
     "lt-line-bar"
    ],
    "sourceCatalogPage": "17",
-   "sourcePdfPage": 9
+   "sourcePdfPage": 9,
+   "published": true
   },
   {
    "id": "p17-3",
@@ -705,7 +724,8 @@
     "lt-line-bar"
    ],
    "sourceCatalogPage": "17",
-   "sourcePdfPage": 9
+   "sourcePdfPage": 9,
+   "published": true
   },
   {
    "id": "p19-1",
@@ -722,7 +742,8 @@
     "lt-wall"
    ],
    "sourceCatalogPage": "19",
-   "sourcePdfPage": 10
+   "sourcePdfPage": 10,
+   "published": true
   },
   {
    "id": "p19-2",
@@ -739,7 +760,8 @@
     "lt-wall"
    ],
    "sourceCatalogPage": "19",
-   "sourcePdfPage": 10
+   "sourcePdfPage": 10,
+   "published": true
   },
   {
    "id": "p19-3",
@@ -756,7 +778,8 @@
     "lt-wall"
    ],
    "sourceCatalogPage": "19",
-   "sourcePdfPage": 10
+   "sourcePdfPage": 10,
+   "published": true
   },
   {
    "id": "p21-1",
@@ -773,7 +796,8 @@
     "lt-curb"
    ],
    "sourceCatalogPage": "21",
-   "sourcePdfPage": 11
+   "sourcePdfPage": 11,
+   "published": true
   },
   {
    "id": "p21-2",
@@ -790,7 +814,8 @@
     "lt-curb"
    ],
    "sourceCatalogPage": "21",
-   "sourcePdfPage": 11
+   "sourcePdfPage": 11,
+   "published": true
   },
   {
    "id": "p21-3",
@@ -807,7 +832,8 @@
     "lt-curb"
    ],
    "sourceCatalogPage": "21",
-   "sourcePdfPage": 11
+   "sourcePdfPage": 11,
+   "published": true
   },
   {
    "id": "p23-1",
@@ -824,7 +850,8 @@
     "lt-logo-projector"
    ],
    "sourceCatalogPage": "23",
-   "sourcePdfPage": 12
+   "sourcePdfPage": 12,
+   "published": true
   },
   {
    "id": "p23-2",
@@ -841,7 +868,8 @@
     "lt-logo-projector"
    ],
    "sourceCatalogPage": "23",
-   "sourcePdfPage": 12
+   "sourcePdfPage": 12,
+   "published": true
   },
   {
    "id": "p23-3",
@@ -858,7 +886,8 @@
     "lt-logo-projector"
    ],
    "sourceCatalogPage": "23",
-   "sourcePdfPage": 12
+   "sourcePdfPage": 12,
+   "published": true
   },
   {
    "id": "p23-4",
@@ -875,7 +904,8 @@
     "lt-logo-projector"
    ],
    "sourceCatalogPage": "23",
-   "sourcePdfPage": 12
+   "sourcePdfPage": 12,
+   "published": true
   },
   {
    "id": "p23-5",
@@ -892,7 +922,8 @@
     "lt-logo-projector"
    ],
    "sourceCatalogPage": "23",
-   "sourcePdfPage": 12
+   "sourcePdfPage": 12,
+   "published": true
   },
   {
    "id": "p25-1",
@@ -909,7 +940,8 @@
     "lt-park"
    ],
    "sourceCatalogPage": "25",
-   "sourcePdfPage": 13
+   "sourcePdfPage": 13,
+   "published": true
   },
   {
    "id": "p25-2",
@@ -926,7 +958,8 @@
     "lt-park"
    ],
    "sourceCatalogPage": "25",
-   "sourcePdfPage": 13
+   "sourcePdfPage": 13,
+   "published": true
   },
   {
    "id": "p25-3",
@@ -943,7 +976,8 @@
     "lt-park"
    ],
    "sourceCatalogPage": "25",
-   "sourcePdfPage": 13
+   "sourcePdfPage": 13,
+   "published": true
   },
   {
    "id": "p27-1",
@@ -961,7 +995,8 @@
     "lt-security-25"
    ],
    "sourceCatalogPage": "27",
-   "sourcePdfPage": 14
+   "sourcePdfPage": 14,
+   "published": true
   },
   {
    "id": "p27-2",
@@ -979,7 +1014,8 @@
     "lt-security-25"
    ],
    "sourceCatalogPage": "27",
-   "sourcePdfPage": 14
+   "sourcePdfPage": 14,
+   "published": true
   },
   {
    "id": "p27-3",
@@ -997,7 +1033,8 @@
     "lt-security-25"
    ],
    "sourceCatalogPage": "27",
-   "sourcePdfPage": 14
+   "sourcePdfPage": 14,
+   "published": true
   },
   {
    "id": "p31-1",
@@ -1014,7 +1051,8 @@
     "lt-floor-square"
    ],
    "sourceCatalogPage": "31",
-   "sourcePdfPage": 16
+   "sourcePdfPage": 16,
+   "published": true
   },
   {
    "id": "p31-2",
@@ -1031,7 +1069,8 @@
     "lt-floor-square"
    ],
    "sourceCatalogPage": "31",
-   "sourcePdfPage": 16
+   "sourcePdfPage": 16,
+   "published": true
   },
   {
    "id": "p31-3",
@@ -1048,7 +1087,8 @@
     "lt-floor-square"
    ],
    "sourceCatalogPage": "31",
-   "sourcePdfPage": 16
+   "sourcePdfPage": 16,
+   "published": true
   },
   {
    "id": "p33-1",
@@ -1065,7 +1105,8 @@
     "lt-floor-round"
    ],
    "sourceCatalogPage": "33",
-   "sourcePdfPage": 17
+   "sourcePdfPage": 17,
+   "published": true
   },
   {
    "id": "p33-2",
@@ -1082,7 +1123,8 @@
     "lt-floor-round"
    ],
    "sourceCatalogPage": "33",
-   "sourcePdfPage": 17
+   "sourcePdfPage": 17,
+   "published": true
   },
   {
    "id": "p33-3",
@@ -1099,7 +1141,8 @@
     "lt-floor-round"
    ],
    "sourceCatalogPage": "33",
-   "sourcePdfPage": 17
+   "sourcePdfPage": 17,
+   "published": true
   },
   {
    "id": "p35-1",
@@ -1116,7 +1159,8 @@
     "lt-fence-square"
    ],
    "sourceCatalogPage": "35",
-   "sourcePdfPage": 18
+   "sourcePdfPage": 18,
+   "published": true
   },
   {
    "id": "p35-2",
@@ -1133,7 +1177,8 @@
     "lt-fence-square"
    ],
    "sourceCatalogPage": "35",
-   "sourcePdfPage": 18
+   "sourcePdfPage": 18,
+   "published": true
   },
   {
    "id": "p35-3",
@@ -1150,7 +1195,8 @@
     "lt-fence-square"
    ],
    "sourceCatalogPage": "35",
-   "sourcePdfPage": 18
+   "sourcePdfPage": 18,
+   "published": true
   },
   {
    "id": "p37-1",
@@ -1167,7 +1213,8 @@
     "lt-fence-round"
    ],
    "sourceCatalogPage": "37",
-   "sourcePdfPage": 19
+   "sourcePdfPage": 19,
+   "published": true
   },
   {
    "id": "p37-2",
@@ -1184,7 +1231,8 @@
     "lt-fence-round"
    ],
    "sourceCatalogPage": "37",
-   "sourcePdfPage": 19
+   "sourcePdfPage": 19,
+   "published": true
   },
   {
    "id": "p37-3",
@@ -1201,7 +1249,8 @@
     "lt-fence-round"
    ],
    "sourceCatalogPage": "37",
-   "sourcePdfPage": 19
+   "sourcePdfPage": 19,
+   "published": true
   },
   {
    "id": "p39-1",
@@ -1218,7 +1267,8 @@
     "lt-bollard"
    ],
    "sourceCatalogPage": "39",
-   "sourcePdfPage": 20
+   "sourcePdfPage": 20,
+   "published": true
   },
   {
    "id": "p39-2",
@@ -1235,7 +1285,8 @@
     "lt-bollard"
    ],
    "sourceCatalogPage": "39",
-   "sourcePdfPage": 20
+   "sourcePdfPage": 20,
+   "published": true
   },
   {
    "id": "p39-3",
@@ -1252,7 +1303,8 @@
     "lt-bollard"
    ],
    "sourceCatalogPage": "39",
-   "sourcePdfPage": 20
+   "sourcePdfPage": 20,
+   "published": true
   },
   {
    "id": "p41-1",
@@ -1269,7 +1321,8 @@
     "lt-linear"
    ],
    "sourceCatalogPage": "41",
-   "sourcePdfPage": 21
+   "sourcePdfPage": 21,
+   "published": true
   },
   {
    "id": "p41-2",
@@ -1286,7 +1339,8 @@
     "lt-linear"
    ],
    "sourceCatalogPage": "41",
-   "sourcePdfPage": 21
+   "sourcePdfPage": 21,
+   "published": true
   },
   {
    "id": "p41-3",
@@ -1303,7 +1357,8 @@
     "lt-linear"
    ],
    "sourceCatalogPage": "41",
-   "sourcePdfPage": 21
+   "sourcePdfPage": 21,
+   "published": true
   },
   {
    "id": "p43-1",
@@ -1320,7 +1375,8 @@
     "lt-linear-flood"
    ],
    "sourceCatalogPage": "43",
-   "sourcePdfPage": 22
+   "sourcePdfPage": 22,
+   "published": true
   },
   {
    "id": "p43-2",
@@ -1337,7 +1393,8 @@
     "lt-linear-flood"
    ],
    "sourceCatalogPage": "43",
-   "sourcePdfPage": 22
+   "sourcePdfPage": 22,
+   "published": true
   },
   {
    "id": "p43-3",
@@ -1354,7 +1411,8 @@
     "lt-linear-flood"
    ],
    "sourceCatalogPage": "43",
-   "sourcePdfPage": 22
+   "sourcePdfPage": 22,
+   "published": true
   },
   {
    "id": "p45-1",
@@ -1371,7 +1429,8 @@
     "lt-flood-125"
    ],
    "sourceCatalogPage": "45",
-   "sourcePdfPage": 23
+   "sourcePdfPage": 23,
+   "published": true
   },
   {
    "id": "p45-2",
@@ -1388,7 +1447,8 @@
     "lt-flood-125"
    ],
    "sourceCatalogPage": "45",
-   "sourcePdfPage": 23
+   "sourcePdfPage": 23,
+   "published": true
   },
   {
    "id": "p47-1",
@@ -1405,7 +1465,8 @@
     "lt-flood-160-217"
    ],
    "sourceCatalogPage": "47",
-   "sourcePdfPage": 24
+   "sourcePdfPage": 24,
+   "published": true
   },
   {
    "id": "p47-2",
@@ -1422,7 +1483,8 @@
     "lt-flood-160-217"
    ],
    "sourceCatalogPage": "47",
-   "sourcePdfPage": 24
+   "sourcePdfPage": 24,
+   "published": true
   },
   {
    "id": "p47-3",
@@ -1439,7 +1501,8 @@
     "lt-flood-160-217"
    ],
    "sourceCatalogPage": "47",
-   "sourcePdfPage": 24
+   "sourcePdfPage": 24,
+   "published": true
   },
   {
    "id": "p49-1",
@@ -1456,7 +1519,8 @@
     "lt-inground-round"
    ],
    "sourceCatalogPage": "49",
-   "sourcePdfPage": 25
+   "sourcePdfPage": 25,
+   "published": true
   },
   {
    "id": "p49-2",
@@ -1473,7 +1537,8 @@
     "lt-inground-round"
    ],
    "sourceCatalogPage": "49",
-   "sourcePdfPage": 25
+   "sourcePdfPage": 25,
+   "published": true
   },
   {
    "id": "p49-3",
@@ -1490,7 +1555,8 @@
     "lt-inground-round"
    ],
    "sourceCatalogPage": "49",
-   "sourcePdfPage": 25
+   "sourcePdfPage": 25,
+   "published": true
   }
  ]
 }
