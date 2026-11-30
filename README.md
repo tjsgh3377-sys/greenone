@@ -90,8 +90,11 @@ python -m http.server 8765
 별도 서버나 폼 처리 서비스가 없으므로 전화(`tel:`)와 이메일(`mailto:`) 연결 방식입니다.
 문의하기 페이지의 양식은 입력 내용을 사용자의 메일 프로그램에 채워 여는 기능이며, 서버로 전송하지 않고 "전송 완료" 표시도 하지 않습니다.
 
-## 관리자 기능
+## 관리자 페이지 (CMS)
 
-현재 포함되어 있지 않습니다. 정적 호스팅(GitHub Pages)에서는 저장 기능을 가진 관리자를 만들 수 없고,
-별도의 백엔드(예: GitHub 토큰을 보관하는 서버리스 프록시)와 전용 인증 정보가 필요합니다.
-자세한 내용은 `DEVELOPMENT_REPORT.md` 의 "관리자 기능" 항목을 참고하세요.
+`admin/` 에 통합 관리자 페이지가 있습니다. 담당자가 로그인해 문구·제품·이미지·인증서·설치사례·카탈로그를 고치고, 임시저장 → 미리보기 → 홈페이지 반영 순서로 게시합니다.
+
+- 사용 방법: `GREENONE_ADMIN_USER_GUIDE.md`
+- 구조·설치·테스트 결과: `GREENONE_ADMIN_DEVELOPMENT_REPORT.md`
+- 구성: `admin/`(화면) · `cms/worker.js`(Cloudflare Worker: 로그인·저장 권한) · `.github/workflows/cms.yml`(자동 생성·게시)
+- 운영에 쓰려면 Worker 배포와 GitHub 토큰 설정이 한 번 필요합니다(보고서 6장).

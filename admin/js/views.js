@@ -11,8 +11,8 @@
   function card(title) { var c = el("section", { class: "card" }, title ? el("h3", { text: title }) : null); C.add(c, [].slice.call(arguments, 1)); return c; }
   function badge(text, kind) { return el("span", { class: "badge " + (kind || ""), text: text }); }
   function head(title, desc) { return el("header", { class: "vh" }, el("h2", { text: title }), desc ? el("p", { text: desc }) : null, el("div", { class: "vh-act" }, [].slice.call(arguments, 2))); }
-  function go(view, c) { current = view; ctx = c || {}; render(); window.scrollTo(0, 0); }
-  function rerender() { var y = window.scrollY; render(); window.scrollTo(0, y); }
+  function go(view, c) { current = view; ctx = c || {}; render(); main().scrollTop = 0; }
+  function rerender() { var y = main().scrollTop; render(); main().scrollTop = y; }
   function move(arr, i, d) { var j = i + d; if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; C.changed(); rerender(); }
   function orderBtns(arr, i) { return [btn("↑", function () { move(arr, i, -1); }, "sm", { title: "위로", disabled: i === 0 }), btn("↓", function () { move(arr, i, 1); }, "sm", { title: "아래로", disabled: i === arr.length - 1 })]; }
   var live = function (x) { return !x.deleted; };
@@ -82,6 +82,7 @@
     (async function () {
       try {
         var files = await C.pendingFiles(), list = await C.gh("GET", "commits?sha=main&per_page=30"), dl = await C.gh("GET", "commits?sha=cms-draft&per_page=1");
+        if (!document.getElementById("dash-state")) return; // 그 사이 다른 메뉴로 이동한 경우
         var lastCms = list.filter(function (c) { return /^\[CMS\] 홈페이지 반영/.test(c.commit.message); })[0];
         document.getElementById("dash-state").textContent = "최근 수정(임시저장): " + fmt(dl[0].commit.author.date) + " · 최근 홈페이지 반영: " + (lastCms ? fmt(lastCms.commit.author.date) : "관리자 페이지에서 반영한 기록 없음") +
           " · 아직 홈페이지에 반영하지 않은 변경 파일: " + files.length + "개" + (C.isDirty() ? " (+ 임시저장하지 않은 수정 있음)" : "");
@@ -89,7 +90,7 @@
         recent.appendChild(el("ul", { class: "log" }, list.filter(function (c) { return !/^\[build\]/.test(c.commit.message); }).slice(0, 8).map(function (c) {
           return el("li", null, el("time", { text: fmt(c.commit.author.date) }), el("span", { text: c.commit.message.split("\n")[0] }), el("small", { text: c.commit.author.name }));
         })));
-      } catch (e) { document.getElementById("dash-state").textContent = e.message; }
+      } catch (e) { var ds = document.getElementById("dash-state"); if (ds) ds.textContent = e.message; }
     })();
   };
   function fmt(d) { var x = new Date(d); return isNaN(x) ? "" : x.getFullYear() + "." + String(x.getMonth() + 1).padStart(2, "0") + "." + String(x.getDate()).padStart(2, "0") + " " + String(x.getHours()).padStart(2, "0") + ":" + String(x.getMinutes()).padStart(2, "0"); }
