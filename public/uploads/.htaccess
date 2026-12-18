@@ -1,0 +1,8 @@
+# 업로드 폴더에서는 스크립트를 실행하지 않는다 (업로드 파일 실행 방지)
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes
